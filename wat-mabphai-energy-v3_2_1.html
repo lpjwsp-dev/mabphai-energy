@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#074b57">
+<title>พลังงานวัดมาบไผ่ · แดชบอร์ดค่าไฟฟ้า รุ่น 3</title>
+<style id="app-styles">
+@font-face{font-family:LocalThai;src:local('Noto Sans Thai'),local('Leelawadee UI'),local('Sarabun'),local('Tahoma');font-display:swap}
+:root{
+  --teal:#074b57;--teal-dark:#053842;--teal-soft:#106675;
+  --mint:#dff0e8;--mint-soft:#edf6f2;--gold:#ffdb81;--gold-deep:#c49022;
+  --ink:#17353a;--muted:#5e7679;--line:#dce6e2;--line-strong:#c6d5cf;
+  --paper:#fff;--bg:#f2f6f4;
+  --green:#167156;--green-bg:#e5f3ec;
+  --red:#ad4139;--red-bg:#fbeae8;
+  --amber:#8a5d10;--amber-bg:#fff2d6;
+  --blue:#1e5d88;--blue-bg:#e7f1f8;
+  --shadow:0 8px 24px rgba(15,50,55,.05);
+  --radius:14px;
+  font-family:LocalThai,'Noto Sans Thai','Leelawadee UI','Sarabun',Tahoma,Arial,sans-serif;
+  font-size:16px;color:var(--ink);background:var(--bg);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,input,select,textarea{touch-action:manipulation}
+button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3fa0b2;outline-offset:2px}
+a{color:var(--teal)}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:1.75rem;font-weight:750;letter-spacing:-.03em;line-height:1.35}
+h2{font-size:1.1rem;font-weight:700;line-height:1.4}
+h3{font-size:.98rem;font-weight:700;line-height:1.4}
+p{line-height:1.7}
+small,.small{font-size:.85rem}
+.muted{color:var(--muted)}
+.num{text-align:right;font-family:Arial,LocalThai,sans-serif;font-variant-numeric:tabular-nums}
+.center{text-align:center}
+.nowrap{white-space:nowrap}
+.icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon.large{width:26px;height:26px}
+.icon.sm{width:16px;height:16px}
+
+/* Layout */
+.shell{display:flex;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:264px;background:var(--teal);color:#e4f0ed;z-index:30;padding:24px 16px 18px;display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:0 10px 22px;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand-mark{height:44px;width:44px;border-radius:13px;background:var(--gold);color:var(--teal-dark);display:grid;place-items:center;flex-shrink:0}
+.brand-name{font-size:1.08rem;font-weight:700;line-height:1.3}
+.brand-sub{font-size:.7rem;color:#b2d2d4;letter-spacing:.08em;margin-top:3px;font-family:Arial,sans-serif}
+.nav-caption{color:#9fc2c5;font-size:.74rem;letter-spacing:.06em;padding:20px 12px 8px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{color:#d9ebeb;background:none;border:0;border-radius:11px;padding:11px 14px;display:flex;gap:12px;align-items:center;text-align:left;font-weight:600;font-size:.93rem;transition:background .15s,color .15s}
+.nav button:hover{background:rgba(255,255,255,.1)}
+.nav button.active{background:var(--gold);color:var(--teal-dark)}
+.nav button .nav-badge{margin-left:auto;font-size:.72rem;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.nav button.active .nav-badge{background:rgba(7,75,87,.15);color:var(--teal-dark)}
+.nav button .nav-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#f0a83a;flex-shrink:0}
+.side-bottom{margin-top:auto;padding-top:24px}
+.side-note{padding:13px 14px;background:rgba(255,255,255,.07);border-radius:12px;font-size:.82rem;line-height:1.7;color:#c7e0e0}
+.side-note strong{display:block;color:#fff;margin-bottom:2px}
+.side-footer{font-size:.74rem;color:#9fc2c5;margin:14px 10px 0;line-height:1.6}
+
+.main{margin-left:264px;flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);gap:14px;position:sticky;top:0;z-index:20}
+.breadcrumb{font-size:.87rem;display:flex;align-items:center;gap:8px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.breadcrumb strong{color:var(--ink);font-weight:700}
+.top-actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.mode-switch{background:#e9f1ed;padding:3px;border-radius:9px;display:flex;border:1px solid var(--line)}
+.mode-switch button{background:none;border:0;padding:6px 12px;border-radius:6px;font-size:.84rem;color:var(--muted);font-weight:600}
+.mode-switch button.selected{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.07);color:var(--teal);font-weight:700}
+.backup-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:20px;font-size:.78rem;font-weight:600;border:1px solid #eccf8e;background:var(--amber-bg);color:var(--amber);text-decoration:none}
+.backup-chip:hover{filter:brightness(.97)}
+.content{max-width:1460px;width:100%;margin:0 auto;padding:26px 30px 24px;flex:1}
+
+/* Headings & Actions */
+.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-heading p{color:var(--muted);margin-top:5px;font-size:.9rem}
+.heading-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;color:var(--ink);padding:9px 15px;text-decoration:none;white-space:nowrap;font-size:.88rem;font-weight:600;line-height:1.4;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#eef5f2}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--teal-dark)}
+.btn.gold{background:var(--gold);border-color:#e9c364;color:var(--teal-dark)}
+.btn.gold:hover:not(:disabled){filter:brightness(.97)}
+.btn.danger{border-color:#e5bab6;color:var(--red);background:#fff}
+.btn.danger:hover:not(:disabled){background:var(--red-bg)}
+.btn.soft{background:var(--mint-soft);border-color:#c6dfd4;color:var(--teal)}
+.btn.small{padding:6px 10px;font-size:.8rem;border-radius:8px}
+.btn.icon-only{padding:6px;width:32px;height:32px}
+
+/* Banners & Tags */
+.banner{display:flex;align-items:flex-start;gap:11px;border-radius:11px;padding:12px 15px;margin-bottom:18px;line-height:1.65;font-size:.86rem}
+.banner.demo{background:var(--amber-bg);color:#754f0d;border:1px solid #ecd598}
+.banner.info{background:#e7f2f2;color:#1d545e;border:1px solid #c9e1e2}
+.banner.warning{background:#fff3dc;color:#7a5410;border:1px solid #edd29f}
+.banner.error{background:var(--red-bg);color:var(--red);border:1px solid #ebc5c1}
+.banner.success{background:var(--green-bg);color:var(--green);border:1px solid #c2e1d2}
+.banner strong{font-weight:700}
+.banner .banner-body{flex:1;min-width:0}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 9px;background:var(--green-bg);color:var(--green);font-size:.76rem;font-weight:600;white-space:nowrap}
+.tag.gray{background:#edf2ef;color:var(--muted)}
+.tag.amber{background:var(--amber-bg);color:var(--amber)}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.blue{background:var(--blue-bg);color:var(--blue)}
+.tag.teal{background:#e2f0f2;color:var(--teal)}
+
+/* Toolbar & Inputs */
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap}
+.toolbar .left,.toolbar .right{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.select-wrap{position:relative;display:inline-flex;align-items:center}
+.select-wrap:after{content:'';width:6px;height:6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);position:absolute;right:12px;top:50%;transform:translateY(-65%) rotate(45deg);pointer-events:none}
+select{appearance:none;padding-right:32px!important;background:#fff;cursor:pointer}
+input,select,textarea{border:1px solid var(--line-strong);border-radius:8px;padding:8px 11px;color:var(--ink);background:#fff;min-width:0;font-size:.9rem}
+input[type=number]{width:100%}
+input[type=search]{min-width:210px}
+input[readonly],input:disabled,select:disabled{background:#f3f6f4;color:var(--muted)}
+textarea{resize:vertical;min-height:76px;line-height:1.6}
+.month-picker{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.month-picker .select-wrap{flex:1;min-width:0}
+.month-picker select{width:100%;font-size:.86rem;padding:8px 26px 8px 9px!important}
+.month-picker .select-wrap:after{right:10px}
+
+/* Cards & Grids */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 19px;box-shadow:var(--shadow);min-width:0}
+.stat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:.84rem}
+.stat-icon{background:var(--mint-soft);border-radius:9px;width:32px;height:32px;display:grid;place-items:center;color:var(--green);flex-shrink:0}
+.stat-value{font-size:1.75rem;font-family:Arial,LocalThai,sans-serif;letter-spacing:-.03em;font-weight:700;margin-top:14px;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat-value .unit{font-size:.78rem;font-family:LocalThai,Tahoma,sans-serif;font-weight:400;letter-spacing:0;margin-left:5px;color:var(--muted)}
+.stat-foot{margin-top:10px;min-height:20px;font-size:.78rem;color:var(--muted);line-height:1.55}
+.stat.dark{background:var(--teal);border-color:var(--teal);color:#fff}
+.stat.dark .stat-value{color:#fff}
+.stat.dark .stat-top,.stat.dark .unit,.stat.dark .stat-foot{color:#c9e2e1}
+.stat.dark .stat-icon{color:var(--gold);background:rgba(255,255,255,.12)}
+.positive{color:var(--green);font-weight:600}
+.negative{color:var(--red);font-weight:600}
+.neutral{color:var(--muted)}
+
+.grid-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:18px;margin-bottom:20px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.spaced{margin-bottom:20px}
+.card{border:1px solid var(--line);background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow:hidden}
+.card-pad{padding:20px 22px}
+.card-header{padding:18px 22px 13px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.card-header p{color:var(--muted);font-size:.8rem;margin-top:3px;line-height:1.6}
+.card-body{padding:0 22px 18px}
+
+/* Mode / Metric Segmented Toggle */
+.seg{display:inline-flex;gap:3px;background:#eef3f0;border-radius:8px;padding:3px;border:1px solid var(--line)}
+.seg button{border:0;background:none;color:var(--muted);font-size:.8rem;padding:5px 10px;border-radius:6px;font-weight:600;white-space:nowrap}
+.seg button.active{background:#fff;color:var(--teal);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* Meter Cards */
+.meter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.meter-card{border:1px solid var(--line);border-radius:13px;padding:17px;background:#fff;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.meter-card.inactive{opacity:.72;background:#f7f9f8;border-style:dashed}
+.meter-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.meter-code{font-family:Arial,sans-serif;font-weight:700;font-size:.8rem;color:var(--teal);background:#e5f1f2;padding:2px 8px;border-radius:6px}
+.meter-meta{font-size:.82rem;color:var(--muted);line-height:1.6}
+.meter-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid #edf2ef}
+
+/* Bars */
+.bar-list{display:flex;flex-direction:column;gap:12px}
+.bar-item{display:flex;flex-direction:column;gap:5px}
+.bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.85rem}
+.bar-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.bar-val{font-family:Arial,LocalThai,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;font-size:.84rem;color:var(--ink)}
+.bar-track{height:10px;background:#edf2ef;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--teal);border-radius:20px;transition:width .25s ease}
+.bar-fill.sub{background:#7ea8b0}
+.bar-fill.zero{background:#d4dfda}
+.bar-fill.gold{background:#c9962b}
+
+/* Charts & Tooltip */
+.chart{padding:4px 16px 10px;position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible;user-select:none}
+.chart-label{fill:#5e7679;font:11.5px Arial,LocalThai,Tahoma,sans-serif}
+.chart-grid{stroke:#e7eeeb;stroke-dasharray:4 4}
+.chart-line{stroke:var(--teal);stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chart-point{fill:var(--teal);stroke:#fff;stroke-width:2;cursor:pointer;transition:r .12s}
+.chart-point:hover,.chart-point.selected{r:6.2;fill:#c49022}
+.chart-hit{fill:transparent;cursor:pointer}
+.chart-tooltip{position:absolute;z-index:10;pointer-events:none;background:#0d353e;color:#fff;padding:8px 12px;border-radius:9px;font-size:.78rem;line-height:1.55;box-shadow:0 8px 22px rgba(5,30,36,.25);max-width:230px;opacity:0;transform:translate(-50%,-110%);transition:opacity .12s;white-space:nowrap}
+.chart-tooltip.show{opacity:1}
+.chart-tooltip strong{display:block;color:var(--gold);font-size:.8rem;margin-bottom:2px}
+.chart-foot{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;color:var(--muted);padding:0 22px 16px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;align-items:center;font-size:.78rem;flex-wrap:wrap;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:12px;height:3px;border-radius:2px;background:var(--teal);display:inline-block}
+.swatch.gold{background:#c9962b}
+.swatch.green{background:#1d8a64}
+.swatch.gray{background:#8b9d97}
+.swatch.dot{width:9px;height:9px;border-radius:50%}
+
+/* Insights */
+.insight-head{display:flex;align-items:center;gap:9px;color:var(--teal);margin-bottom:12px}
+.insight-row{border-top:1px solid var(--line);padding:13px 0}
+.insight-row:first-of-type{border-top:0;padding-top:4px}
+.insight-row p{font-size:.85rem;color:var(--muted);line-height:1.65;margin-top:4px}
+.insight-row strong{font-size:.9rem;color:var(--ink)}
+.callout{background:var(--mint-soft);border:1px solid #cce3d6;border-radius:10px;padding:12px 14px;color:var(--green);line-height:1.65;font-size:.84rem;margin-top:10px}
+.progress{height:7px;border-radius:6px;overflow:hidden;background:#e6eeea;margin:10px 0 4px}
+.progress>span{height:100%;display:block;background:var(--green);border-radius:6px}
+
+/* Tables */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{font-weight:600;text-align:left;color:var(--muted);background:#f6faf8;padding:11px 14px;border-block:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #edf2ef;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafcfb}
+tfoot td{background:#f5f9f7;font-weight:700;border-top:1.5px solid var(--line-strong);border-bottom:0}
+.notes-cell{max-width:220px;white-space:normal;line-height:1.5;font-size:.8rem}
+.table-actions{display:flex;gap:5px;justify-content:flex-end}
+.table-bottom{padding:12px 18px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);line-height:1.6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fafcfb}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;font-size:.85rem;min-width:0}
+.field label{font-weight:600;color:var(--ink)}
+.field .hint{font-size:.76rem;color:var(--muted);line-height:1.5}
+.field.full{grid-column:1/-1}
+.form-check{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#f7faf8;font-size:.84rem;line-height:1.55;cursor:pointer}
+.form-check input{width:auto;margin-top:3px;cursor:pointer}
+.form-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+.form-error{color:var(--red);font-size:.84rem;line-height:1.6;margin-top:12px;background:var(--red-bg);border:1px solid #ecc6c2;border-radius:8px;padding:8px 12px}
+.form-error:empty{display:none}
+.calc-strip{background:var(--mint-soft);border:1px solid #cde2d7;border-radius:9px;padding:9px 12px;font-size:.82rem;color:var(--teal);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Result Panels */
+.result-panel{background:var(--teal);color:#fff;padding:24px;border-radius:var(--radius);display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow)}
+.result-panel .muted{color:#c4dfdb}
+.result-big{font-size:2.6rem;letter-spacing:-.04em;font-family:Arial,sans-serif;font-weight:700;line-height:1.15;margin:12px 0 6px;font-variant-numeric:tabular-nums}
+.result-label{font-size:.84rem;opacity:.85}
+.result-sep{border-top:1px solid rgba(255,255,255,.2);margin:16px 0}
+.result-pair{display:flex;justify-content:space-between;gap:12px;margin:6px 0;font-size:.88rem}
+.result-pair strong{font-family:Arial,LocalThai,sans-serif;font-variant-numeric:tabular-nums}
+.result-panel .tag{background:rgba(255,255,255,.15);color:var(--gold)}
+
+/* Empty, Steps, Guide */
+.empty{text-align:center;padding:42px 20px}
+.empty-mark{height:58px;width:58px;border-radius:17px;background:#e5f1eb;color:var(--teal);display:grid;place-items:center;margin:0 auto 16px}
+.empty h2{font-size:1.12rem}
+.empty p{color:var(--muted);max-width:500px;margin:8px auto 18px;font-size:.88rem}
+.empty .heading-actions{justify-content:center}
+.empty-chart{min-height:200px;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.7}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{padding:19px;border:1px solid var(--line);background:#fff;border-radius:13px;box-shadow:var(--shadow)}
+.step-icon{display:grid;place-items:center;width:38px;height:38px;background:#e7f2ec;color:var(--teal);border-radius:10px;margin-bottom:13px}
+.step p{color:var(--muted);font-size:.84rem;margin-top:6px}
+.guide-list{display:grid;gap:13px;counter-reset:steps}
+.guide-item{display:flex;gap:15px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.guide-item:before{counter-increment:steps;content:counter(steps);width:31px;height:31px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--mint);color:var(--teal);font-family:Arial,sans-serif;font-weight:700;font-size:.9rem}
+.guide-item p{font-size:.87rem;color:var(--muted);margin-top:4px}
+.guide-item .btn{margin-top:10px}
+.check-list{margin:10px 0 0;padding-left:20px;color:var(--muted);line-height:1.95;font-size:.87rem}
+.meter-box{padding:16px;border:1px solid var(--line);border-radius:11px;background:#f7faf8;line-height:1.6}
+.meter-box.best{border-color:#74b99b;background:#edf8f2}
+.help-block{font-size:.84rem;color:var(--muted);line-height:1.75}
+.help-block strong{color:var(--ink)}
+.report-meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.84rem;margin-top:6px}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.storage-notice{font-size:.8rem;color:var(--muted);line-height:1.7;margin-top:12px}
+.page-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:.75rem;border-top:1px solid var(--line);padding:16px 30px 20px;line-height:1.7;flex-wrap:wrap}
+
+/* Dialog & Toast */
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;max-width:650px;width:calc(100% - 28px);max-height:92vh;color:var(--ink);box-shadow:0 28px 80px rgba(4,46,66,.35)}
+dialog.wide{max-width:860px}
+dialog::backdrop{background:rgba(14,48,54,.48);backdrop-filter:blur(3px)}
+.dialog-head{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.dialog-body{padding:20px 22px;overflow-y:auto}
+.close{border:0;background:#f0f5f2;border-radius:8px;display:grid;place-items:center;padding:7px;color:var(--muted)}
+.close:hover{background:#e2ebe6;color:var(--ink)}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,32px);z-index:100;background:var(--teal-dark);color:#fff;padding:11px 16px;border-radius:11px;font-size:.88rem;opacity:0;transition:all .2s;pointer-events:none;max-width:92vw;box-shadow:0 8px 26px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;line-height:1.5}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast.error{background:#8f2c25}
+#toast.warn{background:#7d5310}
+#toast button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:7px;padding:4px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+#toast button:hover{background:rgba(255,255,255,.28)}
+#toast .toast-x{background:none;border:0;padding:2px 4px;font-size:1.1rem;line-height:1;opacity:.8}
+
+.toggle-menu{display:none;border:0;background:none;color:var(--teal);padding:6px;border-radius:8px}
+.mobile-scrim{display:none}
+.print-only{display:none}
+
+/* Responsive */
+@media(max-width:1220px){
+  .sidebar{width:230px;padding-inline:12px}
+  .main{margin-left:230px}
+  .content,.topbar,.page-footer{padding-inline:20px}
+  .meter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-value{font-size:1.55rem}
+}
+@media(max-width:1020px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-main,.two-col,.three-col,.steps{grid-template-columns:1fr}
+  .breadcrumb{display:none}
+  .form-grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:780px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:270px}
+  .menu-open .sidebar{transform:translateX(0)}
+  .menu-open .mobile-scrim{display:block;position:fixed;inset:0;background:rgba(15,48,54,.45);z-index:29;border:0}
+  .main{margin-left:0}
+  .toggle-menu{display:inline-flex}
+  .topbar{height:62px;padding:0 14px}
+  .content{padding:18px 14px}
+  .page-footer{padding:14px}
+  .meter-grid{grid-template-columns:1fr}
+  .stats-grid{gap:10px}
+  .stat{padding:14px}
+  .stat-value{font-size:1.45rem;margin-top:10px}
+  .heading-actions{width:100%}
+  .heading-actions .btn{flex:1}
+  .form-grid,.form-grid.cols-3{grid-template-columns:1fr}
+  .result-big{font-size:2.1rem}
+  .backup-chip .chip-text{display:none}
+  .chart{padding:4px 6px 8px}
+  .chart-label{font-size:13px}
+  input[type=search]{min-width:0;width:100%}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff;font-size:11.5px}
+  .sidebar,.topbar,.no-print,.mobile-scrim,#toast,dialog{display:none!important}
+  .print-only{display:block!important}
+  .main{margin:0}
+  .content{padding:0;max-width:none}
+  .page-footer{padding:12px 0;font-size:10px}
+  .card,.stat,.meter-card{box-shadow:none;break-inside:avoid;border-color:#cbd6d1}
+  .table-scroll{overflow:visible}
+  table{font-size:10px}
+  th,td{padding:6px 8px}
+  .stats-grid{grid-template-columns:repeat(4,1fr)!important;gap:8px}
+  .stat-value{font-size:1.35rem}
+  .two-col,.grid-main{grid-template-columns:1.2fr .8fr!important;gap:12px}
+  .chart-tooltip{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="json-input" type="file" accept=".json,application/json" hidden>
+<dialog id="meter-dialog" aria-labelledby="meter-title"></dialog>
+<dialog id="bill-dialog" aria-labelledby="bill-title"></dialog>
+<dialog id="preview-dialog" aria-labelledby="preview-title"></dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script data-app="core">(function(root){
+'use strict';
+
+const METER_TYPES = ['อาคารศาสนสถาน','อาคารกิจกรรม','ที่พัก','โรงครัว/ส่วนกลาง','ส่วนกลาง','ระบบน้ำ/ไฟภายนอก','อื่น ๆ'];
+const BILL_TAGS = [
+  {id:'', label:'ปกติ'},
+  {id:'event', label:'งานบุญ/กิจกรรมใหญ่'},
+  {id:'saving', label:'เริ่มมาตรการประหยัดไฟ'},
+  {id:'maintenance', label:'ซ่อมบำรุง/ผิดปกติ'},
+  {id:'estimate', label:'บิลประมาณการ'}
+];
+const TAG_IDS = new Set(BILL_TAGS.map(t=>t.id));
+
+const DEFAULT_SETTINGS = {
+  templeName: 'วัดมาบไผ่',
+  province: 'จันทบุรี',
+  owner: '',
+  budget: 25000,
+  threshold: 15,
+  rate: 4.5,
+  lastBackupAt: null,
+  dirtyCount: 0
+};
+
+function uid(prefix='id'){
+  try{
+    if(typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'){
+      return prefix + '-' + crypto.randomUUID();
+    }
+  }catch(_e){}
+  return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
+}
+
+const sum = (rows, key) => rows.reduce((s, r) => s + Number(r[key] || 0), 0);
+const ordinal = m => { const [y, n] = m.split('-').map(Number); return y * 12 + n - 1; };
+const fromOrdinal = o => Math.floor(o / 12) + '-' + String((o % 12) + 1).padStart(2, '0');
+const nextMonth = m => fromOrdinal(ordinal(m) + 1);
+const prevMonth = m => fromOrdinal(ordinal(m) - 1);
+const daysInMonth = m => { const [y, n] = m.split('-').map(Number); return new Date(Date.UTC(y, n, 0)).getUTCDate(); };
+
+function isValidMonth(m){
+  if(typeof m !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return false;
+  const y = Number(m.slice(0, 4));
+  return y >= 2000 && y <= 2200;
+}
+
+function isValidDateStr(d){
+  if(d === '' || d === null || d === undefined) return true;
+  if(typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const [y, m, day] = d.split('-').map(Number);
+  if(y < 2000 || y > 2200 || m < 1 || m > 12 || day < 1 || day > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, day));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === day;
+}
+
+function dateDiffDays(d1, d2){
+  if(!d1 || !d2 || !isValidDateStr(d1) || !isValidDateStr(d2)) return null;
+  const t1 = Date.parse(d1 + 'T00:00:00Z');
+  const t2 = Date.parse(d2 + 'T00:00:00Z');
+  const diff = Math.round((t2 - t1) / 86400000);
+  return Number.isFinite(diff) ? diff : null;
+}
+
+function sortedMeters(rows){
+  return [...rows].sort((a, b) => {
+    if(a.active !== b.active) return a.active ? -1 : 1;
+    if(a.countsInTotal !== b.countsInTotal) return a.countsInTotal ? -1 : 1;
+    return a.code.localeCompare(b.code, 'th', {numeric: true});
+  });
+}
+
+function sortedBills(rows){
+  return [...rows].sort((a, b) => a.month.localeCompare(b.month) || String(a.meterId).localeCompare(String(b.meterId)));
+}
+
+function autoMeterCode(meters, countsInTotal=true){
+  const prefix = countsInTotal ? 'M-' : 'S-';
+  const used = new Set(meters.map(m => m.code.toLowerCase()));
+  let maxNum = 0;
+  for(const m of meters){
+    const match = m.code.match(new RegExp('^' + prefix + '(\\d+)$', 'i'));
+    if(match) maxNum = Math.max(maxNum, Number(match[1]));
+  }
+  let n = maxNum + 1;
+  while(used.has((prefix + String(n).padStart(2, '0')).toLowerCase())) n++;
+  return prefix + String(n).padStart(2, '0');
+}
+
+function validateMeter(m){
+  if(!m || typeof m !== 'object') throw Error('ข้อมูลมิเตอร์ไม่ถูกต้อง');
+  const id = String(m.id || '').trim();
+  const code = String(m.code || '').trim();
+  const name = String(m.name || '').trim();
+  const type = String(m.type || 'อื่น ๆ').trim();
+  const note = String(m.note ?? '').trim();
+  if(!id || id.length > 120) throw Error('รหัสอ้างอิงมิเตอร์ไม่ถูกต้อง');
+  if(!code || code.length > 40) throw Error('กรุณาระบุรหัสมิเตอร์ (ไม่เกิน 40 ตัวอักษร)');
+  if(!name || name.length > 120) throw Error('กรุณาระบุชื่ออาคารหรือจุดใช้ไฟ (ไม่เกิน 120 ตัวอักษร)');
+  if(type.length > 60) throw Error('ประเภทจุดใช้ไฟยาวเกินกำหนด');
+  if(note.length > 500) throw Error('หมายเหตุมิเตอร์ต้องไม่เกิน 500 ตัวอักษร');
+  return {
+    id, code, name,
+    type: type || 'อื่น ๆ',
+    countsInTotal: m.countsInTotal !== false,
+    active: m.active !== false,
+    note
+  };
+}
+
+function cleanOptionalReading(v, label){
+  if(v === '' || v === null || v === undefined) return null;
+  const n = Number(v);
+  if(!Number.isFinite(n) || n < 0 || n > 1e10) throw Error(label + ' ต้องเป็นตัวเลขไม่ติดลบ');
+  return n;
+}
+
+function validateBill(b){
+  if(!b || typeof b !== 'object') throw Error('รายการบิลไม่ถูกต้อง');
+  const id = String(b.id || '').trim();
+  const meterId = String(b.meterId || '').trim();
+  const month = String(b.month || '').trim();
+  if(!id || id.length > 120) throw Error('รหัสอ้างอิงบิลไม่ถูกต้อง');
+  if(!meterId || meterId.length > 120) throw Error('กรุณาเลือกอาคาร / มิเตอร์');
+  if(!isValidMonth(month)) throw Error('เดือนรอบบิลต้องอยู่ระหว่าง ค.ศ. 2000–2200');
+  const kwh = Number(b.kwh);
+  const amount = Number(b.amount);
+  const days = Number(b.days);
+  const activity = Number(b.activity);
+  if(typeof b.kwh === 'string' && !b.kwh.trim()) throw Error('กรุณาระบุหน่วยไฟฟ้า (kWh)');
+  if(typeof b.amount === 'string' && !b.amount.trim()) throw Error('กรุณาระบุยอดเงินรวม (บาท)');
+  if(!Number.isFinite(kwh) || kwh < 0 || kwh > 1e8) throw Error('หน่วยไฟฟ้า (kWh) ต้องอยู่ระหว่าง 0–100,000,000');
+  if(!Number.isFinite(amount) || amount < 0 || amount > 1e9) throw Error('ยอดเงินต้องอยู่ระหว่าง 0–1,000,000,000 บาท');
+  if(!Number.isInteger(days) || days < 1 || days > 62) throw Error('จำนวนวันรอบบิลต้องเป็นจำนวนเต็ม 1–62 วัน');
+  if(!Number.isInteger(activity) || activity < 0 || activity > days) throw Error('วันมีกิจกรรมต้องเป็นจำนวนเต็ม 0 ถึงไม่เกินจำนวนวันรอบบิล (' + days + ' วัน)');
+  const billDate = String(b.billDate || '').trim();
+  if(!isValidDateStr(billDate)) throw Error('วันที่อ่านหน่วยไม่ถูกต้อง');
+  const prevReading = cleanOptionalReading(b.prevReading, 'เลขมิเตอร์ครั้งก่อน');
+  const currReading = cleanOptionalReading(b.currReading, 'เลขมิเตอร์ครั้งนี้');
+  if(prevReading !== null && currReading !== null && currReading < prevReading){
+    throw Error('เลขมิเตอร์ครั้งนี้ต้องไม่น้อยกว่าครั้งก่อน (หากเปลี่ยนมิเตอร์ให้เว้นว่างแล้วระบุในหมายเหตุ)');
+  }
+  const rawTag = String(b.tag || '').trim();
+  const tag = TAG_IDS.has(rawTag) ? rawTag : '';
+  const note = String(b.note ?? '').trim();
+  if(note.length > 1000) throw Error('หมายเหตุต้องมีไม่เกิน 1,000 ตัวอักษร');
+  return { id, meterId, month, kwh, amount, days, activity, billDate, prevReading, currReading, tag, note };
+}
+
+function validateMeasure(ms){
+  if(!ms || typeof ms !== 'object') throw Error('ข้อมูลมาตรการไม่ถูกต้อง');
+  const id = String(ms.id || '').trim() || uid('ms');
+  const name = String(ms.name || '').trim();
+  if(!name || name.length > 120) throw Error('กรุณาระบุชื่อมาตรการ (ไม่เกิน 120 ตัวอักษร)');
+  const meterId = String(ms.meterId || '').trim();
+  const res = simulateMeasure({
+    oldW: Number(ms.oldW), newW: Number(ms.newW), count: Number(ms.count),
+    hours: Number(ms.hours), days: Number(ms.days), rate: Number(ms.rate), cost: Number(ms.cost)
+  });
+  return {
+    id, name, meterId,
+    oldW: Number(ms.oldW), newW: Number(ms.newW), count: Number(ms.count),
+    hours: Number(ms.hours), days: Number(ms.days), rate: Number(ms.rate), cost: Number(ms.cost),
+    createdAt: typeof ms.createdAt === 'string' ? ms.createdAt : new Date().toISOString(),
+    kwh: res.kwh, money: res.money, payback: res.payback
+  };
+}
+
+function validateDataset(ds){
+  if(!ds || typeof ds !== 'object') throw Error('ชุดข้อมูลไม่ถูกต้อง');
+  if(!Array.isArray(ds.meters) || ds.meters.length > 200) throw Error('จำนวนมิเตอร์ไม่ถูกต้อง (สูงสุด 200 จุด)');
+  if(!Array.isArray(ds.bills) || ds.bills.length > 10000) throw Error('จำนวนรายการบิลไม่ถูกต้อง (สูงสุด 10,000 รายการ)');
+  const meters = ds.meters.map(validateMeter);
+  const meterIds = new Set();
+  const meterCodes = new Set();
+  for(const m of meters){
+    if(meterIds.has(m.id)) throw Error('พบรหัสอ้างอิงมิเตอร์ซ้ำ: ' + m.code);
+    const lc = m.code.toLowerCase();
+    if(meterCodes.has(lc)) throw Error('พบรหัสมิเตอร์ซ้ำ: ' + m.code);
+    meterIds.add(m.id);
+    meterCodes.add(lc);
+  }
+  const bills = ds.bills.map(validateBill);
+  const pairSet = new Set();
+  for(const b of bills){
+    if(!meterIds.has(b.meterId)) throw Error('พบบิลที่อ้างถึงมิเตอร์ซึ่งไม่มีอยู่ในระบบ (' + b.month + ')');
+    const pk = b.meterId + '|' + b.month;
+    if(pairSet.has(pk)) throw Error('พบบิลซ้ำมิเตอร์และเดือนเดียวกัน: ' + b.month);
+    pairSet.add(pk);
+  }
+  const rawMeasures = Array.isArray(ds.measures) ? ds.measures : [];
+  if(rawMeasures.length > 200) throw Error('จำนวนมาตรการที่บันทึกเกินกำหนด');
+  const measures = rawMeasures.map(validateMeasure);
+  return { meters: sortedMeters(meters), bills: sortedBills(bills), measures };
+}
+
+function cleanSettings(x){
+  if(!x || typeof x !== 'object') return {...DEFAULT_SETTINGS};
+  const o = {...DEFAULT_SETTINGS, ...x};
+  const templeName = String(o.templeName || o.meter || 'วัดมาบไผ่').trim();
+  const province = String(o.province ?? 'จันทบุรี').trim();
+  const owner = String(o.owner ?? '').trim();
+  if(!templeName || templeName.length > 120) throw Error('ชื่อวัด/สถานที่ต้องมี 1–120 ตัวอักษร');
+  if(province.length > 120 || owner.length > 120) throw Error('ชื่อจังหวัดหรือผู้รับผิดชอบยาวเกิน 120 ตัวอักษร');
+  const budget = Number(o.budget), threshold = Number(o.threshold), rate = Number(o.rate);
+  if(!Number.isFinite(budget) || budget < 0 || budget > 1e9) throw Error('งบประมาณต่อรอบบิลไม่ถูกต้อง');
+  if(!Number.isFinite(threshold) || threshold < 0 || threshold > 1000) throw Error('เกณฑ์แจ้งเตือนต้องอยู่ระหว่าง 0–1,000%');
+  if(!Number.isFinite(rate) || rate < 0 || rate > 1000) throw Error('อัตราค่าไฟสมมติต้องอยู่ระหว่าง 0–1,000 บาท/kWh');
+  const dirtyCount = Number.isInteger(Number(o.dirtyCount)) && Number(o.dirtyCount) >= 0 ? Number(o.dirtyCount) : 0;
+  const lastBackupAt = typeof o.lastBackupAt === 'string' && o.lastBackupAt ? o.lastBackupAt : null;
+  return { templeName, province, owner, budget, threshold, rate, lastBackupAt, dirtyCount };
+}
+
+function migrateLegacyV1(v1Rows, v1Settings){
+  const mId = 'm-legacy-01';
+  const name = (v1Settings && typeof v1Settings.meter === 'string' && v1Settings.meter.trim()) ? v1Settings.meter.trim() : 'มิเตอร์หลักวัดมาบไผ่';
+  const meters = [validateMeter({ id: mId, code: 'M-01', name, type: 'อาคารศาสนสถาน', countsInTotal: true, active: true, note: 'นำเข้าจากระบบรุ่น 1' })];
+  const bills = (Array.isArray(v1Rows) ? v1Rows : []).map((r, idx) => validateBill({
+    id: 'b-v1-' + r.month + '-' + idx,
+    meterId: mId,
+    month: r.month,
+    kwh: Number(r.kwh),
+    amount: Number(r.amount),
+    days: Number(r.days),
+    activity: Number(r.activity || 0),
+    billDate: '',
+    prevReading: null,
+    currReading: null,
+    tag: '',
+    note: String(r.note || '')
+  }));
+  return validateDataset({ meters, bills, measures: [] });
+}
+
+function migrateLegacyV2(v2Obj){
+  const rawMeters = Array.isArray(v2Obj.meters) ? v2Obj.meters : [];
+  const rawBills = Array.isArray(v2Obj.bills) ? v2Obj.bills : [];
+  const meters = [];
+  const usedCodes = new Set();
+  const idMap = new Map();
+  rawMeters.forEach((m, idx) => {
+    const oldId = String(m.id || ('m-v2-' + idx));
+    let code = String(m.code || ('M-' + String(idx + 1).padStart(2, '0'))).trim();
+    if(usedCodes.has(code.toLowerCase())) code = autoMeterCode(meters, true);
+    usedCodes.add(code.toLowerCase());
+    const cleaned = validateMeter({
+      id: oldId, code, name: String(m.name || code).trim(),
+      type: String(m.type || 'อื่น ๆ').trim(),
+      countsInTotal: m.countsInTotal !== false,
+      active: m.active !== false,
+      note: String(m.note || '')
+    });
+    idMap.set(oldId, cleaned.id);
+    meters.push(cleaned);
+  });
+  const dedup = new Map();
+  const skippedDuplicates = [];
+  for(const b of rawBills){
+    if(!idMap.has(String(b.meterId))) continue;
+    const month = String(b.month || '').trim();
+    if(!isValidMonth(month)) continue;
+    const pk = String(b.meterId) + '|' + month;
+    if(dedup.has(pk)) skippedDuplicates.push(pk);
+    dedup.set(pk, validateBill({
+      id: String(b.id || uid('b')),
+      meterId: idMap.get(String(b.meterId)),
+      month,
+      kwh: Number(b.kwh || 0),
+      amount: Number(b.amount || 0),
+      days: daysInMonth(month),
+      activity: 0,
+      billDate: isValidDateStr(b.billDate) ? String(b.billDate || '') : '',
+      prevReading: null, currReading: null, tag: '',
+      note: String(b.note || '')
+    }));
+  }
+  return { dataset: validateDataset({ meters, bills: [...dedup.values()], measures: [] }), skippedDuplicates: skippedDuplicates.length };
+}
+
+function parseBackupJson(data){
+  if(!data || typeof data !== 'object') throw Error('โครงสร้างไฟล์ JSON ไม่ถูกต้อง');
+  if(data.format === 'wat-mabphai-energy' && data.version === 3){
+    return {
+      sourceVersion: 3,
+      real: validateDataset(data.real),
+      demo: data.demo ? validateDataset(data.demo) : createDemoDataset(),
+      settings: cleanSettings(data.settings),
+      note: ''
+    };
+  }
+  if(data.format === 'wat-mabphai-energy' && data.version === 1){
+    const real = migrateLegacyV1(data.real, data.settings);
+    const settings = cleanSettings({
+      templeName: 'วัดมาบไผ่',
+      owner: data.settings?.owner || '',
+      budget: data.settings?.budget ?? 25000,
+      threshold: data.settings?.threshold ?? 15,
+      rate: data.settings?.rate ?? 4.5
+    });
+    return {
+      sourceVersion: 1,
+      real,
+      demo: createDemoDataset(),
+      settings,
+      note: 'แปลงจากไฟล์สำรองรุ่น 1 (1 มิเตอร์) อัตโนมัติ'
+    };
+  }
+  if(Array.isArray(data.meters) && Array.isArray(data.bills)){
+    const migrated = migrateLegacyV2(data);
+    return {
+      sourceVersion: 2,
+      real: migrated.dataset,
+      demo: createDemoDataset(),
+      settings: cleanSettings(DEFAULT_SETTINGS),
+      note: 'แปลงจากไฟล์สำรองรุ่น 2 อัตโนมัติ' + (migrated.skippedDuplicates ? ' (รวมรายการเดือนซ้ำ ' + migrated.skippedDuplicates + ' รายการ)' : '')
+    };
+  }
+  throw Error('ไม่รู้จักรูปแบบไฟล์สำรองนี้ (รองรับรุ่น 1, รุ่น 2 และรุ่น 3)');
+}
+
+function countedMeterIds(meters){
+  return new Set(meters.filter(m => m.countsInTotal).map(m => m.id));
+}
+
+function activeCountedMeters(meters){
+  return meters.filter(m => m.countsInTotal && m.active);
+}
+
+function aggregateByMonth(bills, meters, scope='__all__'){
+  const counted = countedMeterIds(meters);
+  const filtered = scope === '__all__'
+    ? bills.filter(b => counted.has(b.meterId))
+    : bills.filter(b => b.meterId === scope);
+  const byMonth = new Map();
+  for(const b of filtered){
+    if(!byMonth.has(b.month)) byMonth.set(b.month, []);
+    byMonth.get(b.month).push(b);
+  }
+  const activeTotal = scope === '__all__' ? activeCountedMeters(meters).length : 1;
+  return [...byMonth.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([month, rows]) => {
+    const kwh = sum(rows, 'kwh');
+    const amount = sum(rows, 'amount');
+    const daily = rows.reduce((s, r) => s + (r.kwh / r.days), 0);
+    const avgDays = sum(rows, 'days') / rows.length;
+    const activity = Math.max(0, ...rows.map(r => r.activity));
+    const tags = [...new Set(rows.map(r => r.tag).filter(Boolean))];
+    return {
+      month, kwh, amount, daily,
+      days: Math.round(avgDays),
+      avgDays,
+      activity,
+      billCount: rows.length,
+      totalCountedMeters: activeTotal,
+      meterIds: rows.map(r => r.meterId),
+      tags,
+      rows
+    };
+  });
+}
+
+function matchedComparison(bills, meters, currMonth, scope='__all__'){
+  if(!currMonth) return { comparable: false, reason: 'none' };
+  const pm = prevMonth(currMonth);
+  const counted = countedMeterIds(meters);
+  const activeCount = scope === '__all__' ? activeCountedMeters(meters).length : 1;
+  const currRows = (scope === '__all__'
+    ? bills.filter(b => b.month === currMonth && counted.has(b.meterId))
+    : bills.filter(b => b.month === currMonth && b.meterId === scope));
+  const prevRows = (scope === '__all__'
+    ? bills.filter(b => b.month === pm && counted.has(b.meterId))
+    : bills.filter(b => b.month === pm && b.meterId === scope));
+  if(!currRows.length) return { comparable: false, reason: 'no-curr', currMonth, prevMonth: pm };
+  if(!prevRows.length) return { comparable: false, reason: 'no-prev', currMonth, prevMonth: pm, currMeterCount: currRows.length, totalActiveCount: activeCount };
+  const prevMap = new Map(prevRows.map(r => [r.meterId, r]));
+  const matchedCurr = currRows.filter(r => prevMap.has(r.meterId));
+  if(!matchedCurr.length){
+    return { comparable: false, reason: 'no-overlap', currMonth, prevMonth: pm, currMeterCount: currRows.length, totalActiveCount: activeCount };
+  }
+  const matchedPrev = matchedCurr.map(r => prevMap.get(r.meterId));
+  const currKwh = sum(matchedCurr, 'kwh');
+  const prevKwh = sum(matchedPrev, 'kwh');
+  const currDaily = matchedCurr.reduce((s, r) => s + r.kwh / r.days, 0);
+  const prevDaily = matchedPrev.reduce((s, r) => s + r.kwh / r.days, 0);
+  const currAmount = sum(matchedCurr, 'amount');
+  const prevAmount = sum(matchedPrev, 'amount');
+  const kwhPct = prevKwh > 0 ? ((currKwh - prevKwh) / prevKwh) * 100 : null;
+  const dailyPct = prevDaily > 0 ? ((currDaily - prevDaily) / prevDaily) * 100 : null;
+  const amountPct = prevAmount > 0 ? ((currAmount - prevAmount) / prevAmount) * 100 : null;
+  return {
+    comparable: true,
+    currMonth, prevMonth: pm,
+    matchedCount: matchedCurr.length,
+    currMeterCount: currRows.length,
+    prevMeterCount: prevRows.length,
+    totalActiveCount: activeCount,
+    isPartial: scope === '__all__' && (matchedCurr.length < activeCount || currRows.length !== prevRows.length || matchedCurr.length !== currRows.length),
+    currKwh, prevKwh, currDaily, prevDaily, currAmount, prevAmount,
+    kwhPct, dailyPct, amountPct
+  };
+}
+
+function contiguous(rows){
+  return rows.every((r, i) => i === 0 || ordinal(r.month) - ordinal(rows[i - 1].month) === 1);
+}
+
+// General linear solver via Gaussian elimination with partial pivoting
+function solveLinear(A, b){
+  const n = b.length;
+  const M = A.map((row, i) => [...row, b[i]]);
+  for(let col = 0; col < n; col++){
+    let pivotRow = col;
+    let maxAbs = Math.abs(M[col][col]);
+    for(let r = col + 1; r < n; r++){
+      const v = Math.abs(M[r][col]);
+      if(v > maxAbs){ maxAbs = v; pivotRow = r; }
+    }
+    if(maxAbs < 1e-9) return null;
+    if(pivotRow !== col){
+      const tmp = M[col]; M[col] = M[pivotRow]; M[pivotRow] = tmp;
+    }
+    const diag = M[col][col];
+    for(let r = col + 1; r < n; r++){
+      const factor = M[r][col] / diag;
+      for(let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for(let i = n - 1; i >= 0; i--){
+    let s = M[i][n];
+    for(let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+    x[i] = s / M[i][i];
+    if(!Number.isFinite(x[i])) return null;
+  }
+  return x;
+}
+
+function buildFeatures(month, origin, actRatio, useAct, useSeason){
+  const t = ordinal(month) - origin;
+  const mIdx = Number(month.slice(5, 7)) - 1;
+  const angle = (2 * Math.PI * mIdx) / 12;
+  const f = [1, t];
+  if(useAct) f.push(actRatio);
+  if(useSeason) f.push(Math.sin(angle), Math.cos(angle));
+  return f;
+}
+
+function fitOLS(rows, seasonal=false){
+  if(rows.length < (seasonal ? 8 : 3)) return null;
+  const origin = ordinal(rows[0].month);
+  const actRatios = rows.map(r => r.days > 0 ? r.activity / r.days : 0);
+  const actMean = actRatios.reduce((a, b) => a + b, 0) / actRatios.length;
+  const actVar = actRatios.reduce((a, b) => a + (b - actMean) * (b - actMean), 0) / actRatios.length;
+  const useAct = actVar > 1e-6;
+  const ys = rows.map(r => r.daily !== undefined ? r.daily : r.kwh / r.days);
+
+  const attemptFit = (withAct, withSeason) => {
+    const X = rows.map((r, i) => buildFeatures(r.month, origin, actRatios[i], withAct, withSeason));
+    const k = X[0].length;
+    if(rows.length <= k) return null;
+    const XtX = Array.from({length: k}, () => new Array(k).fill(0));
+    const Xty = new Array(k).fill(0);
+    for(let i = 0; i < rows.length; i++){
+      for(let a = 0; a < k; a++){
+        Xty[a] += X[i][a] * ys[i];
+        for(let b = 0; b < k; b++) XtX[a][b] += X[i][a] * X[i][b];
+      }
+    }
+    // Slight ridge stabilizer check? Reject ill-conditioned fits via solveLinear pivot check
+    const coef = solveLinear(XtX, Xty);
+    if(!coef) return null;
+    return { origin, coef, useAct: withAct, useSeason: withSeason };
+  };
+
+  return attemptFit(useAct, seasonal) || (useAct ? attemptFit(false, seasonal) : null);
+}
+
+function predictDaily(model, month, days, activity){
+  if(!model) return null;
+  const actRatio = days > 0 ? activity / days : 0;
+  const f = buildFeatures(month, model.origin, actRatio, model.useAct, model.useSeason);
+  let y = 0;
+  for(let i = 0; i < f.length; i++) y += model.coef[i] * f[i];
+  return Math.max(0, y);
+}
+
+function forecastSeries(monthlyRows, days, activity){
+  const rows = [...monthlyRows].sort((a, b) => a.month.localeCompare(b.month));
+  if(rows.length < 18) throw Error('ต้องมีข้อมูลอย่างน้อย 18 เดือนต่อเนื่องสำหรับคาดการณ์ (ปัจจุบันมี ' + rows.length + ' เดือน)');
+  if(!contiguous(rows)) throw Error('พบเดือนที่ขาดช่วง กรุณาบันทึกข้อมูลเดือนที่ขาดให้ต่อเนื่องก่อนคาดการณ์');
+  if(!Number.isInteger(days) || days < 1 || days > 62) throw Error('จำนวนวันรอบบิลถัดไปต้องเป็นจำนวนเต็ม 1–62 วัน');
+  if(!Number.isInteger(activity) || activity < 0 || activity > days) throw Error('วันมีกิจกรรมต้องไม่เกินจำนวนวันรอบบิล (' + days + ' วัน)');
+
+  const last = rows.at(-1);
+  const month = nextMonth(last.month);
+  const linearModel = fitOLS(rows, false);
+  const seasonalModel = fitOLS(rows, true);
+  if(!linearModel) throw Error('ไม่สามารถสร้างแบบจำลองเชิงเส้นจากชุดข้อมูลนี้ได้');
+
+  const predBase = (last.daily !== undefined ? last.daily : last.kwh / last.days) * days;
+  const predLinear = predictDaily(linearModel, month, days, activity) * days;
+  const predSeasonal = seasonalModel ? predictDaily(seasonalModel, month, days, activity) * days : null;
+
+  let seasonalAllValid = seasonalModel !== null;
+  const backtests = rows.slice(-6).map((actual, j) => {
+    const i = rows.length - 6 + j;
+    const train = rows.slice(0, i);
+    const actDays = actual.avgDays || actual.days;
+    const mLin = fitOLS(train, false);
+    const mSea = fitOLS(train, true);
+    if(!mSea) seasonalAllValid = false;
+    const pBase = (train.at(-1).daily !== undefined ? train.at(-1).daily : train.at(-1).kwh / train.at(-1).days) * actDays;
+    const pLin = mLin ? predictDaily(mLin, actual.month, actDays, actual.activity) * actDays : null;
+    const pSea = mSea ? predictDaily(mSea, actual.month, actDays, actual.activity) * actDays : null;
+    return { month: actual.month, actual: actual.kwh, baseline: pBase, linear: pLin, seasonal: pSea };
+  });
+
+  const avgErr = (key) => backtests.reduce((s, r) => s + Math.abs(r[key] - r.actual), 0) / backtests.length;
+  const baseMae = avgErr('baseline');
+  const linearMae = avgErr('linear');
+  const seasonalMae = seasonalAllValid ? avgErr('seasonal') : null;
+
+  const candidates = [
+    { key: 'baseline', label: 'วิธีพื้นฐาน', mae: baseMae, value: predBase },
+    { key: 'linear', label: 'ถดถอยเชิงเส้น (OLS)', mae: linearMae, value: predLinear }
+  ];
+  if(seasonalMae !== null && predSeasonal !== null){
+    candidates.push({ key: 'seasonal', label: 'ถดถอยปรับฤดูกาล (Seasonal OLS)', mae: seasonalMae, value: predSeasonal });
+  }
+  candidates.sort((a, b) => a.mae - b.mae);
+  const best = candidates[0];
+
+  const partialMonths = rows.filter(r => r.totalCountedMeters && r.billCount < r.totalCountedMeters).length;
+
+  return {
+    month, days, activity,
+    best, candidates,
+    values: { baseline: predBase, linear: predLinear, seasonal: predSeasonal },
+    maes: { baseline: baseMae, linear: linearMae, seasonal: seasonalMae },
+    backtests,
+    history: rows.slice(-12).map(r => ({ month: r.month, actual: r.kwh })),
+    activityUsed: linearModel.useAct,
+    seasonalAvailable: seasonalMae !== null,
+    partialMonths
+  };
+}
+
+function simulateMeasure({oldW, newW, count, hours, days, rate, cost}){
+  const vals = [oldW, newW, count, hours, days, rate, cost];
+  if(vals.some(v => !Number.isFinite(v) || v < 0)) throw Error('ค่าที่กรอกต้องเป็นตัวเลขไม่ติดลบ');
+  if(!Number.isInteger(count) || count < 1) throw Error('จำนวนอุปกรณ์ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+  if(!Number.isInteger(days) || days < 1 || days > 31) throw Error('วันใช้งานต่อเดือนต้องอยู่ระหว่าง 1–31 วัน');
+  if(hours > 24) throw Error('ชั่วโมงใช้งานต่อวันต้องไม่เกิน 24 ชั่วโมง');
+  if(newW > oldW) throw Error('กำลังไฟใหม่ต้องไม่สูงกว่ากำลังไฟเดิม');
+  const kwh = ((oldW - newW) * count * hours * days) / 1000;
+  const money = kwh * rate;
+  const payback = money > 0 ? cost / money : null;
+  return { kwh, money, yearlyMoney: money * 12, yearlyKwh: kwh * 12, payback };
+}
+
+// CSV utilities with Formula Injection defense
+function csvCell(v, isText=false){
+  let s = String(v ?? '');
+  if(isText && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replaceAll('"', '""') + '"';
+}
+
+function csvEncodeBills(bills, meters){
+  const mMap = new Map(meters.map(m => [m.id, m]));
+  const header = ['meter_code','meter_name','month','kwh','amount','days','activity','bill_date','prev_reading','curr_reading','tag','note'];
+  const rows = sortedBills(bills).map(b => {
+    const m = mMap.get(b.meterId);
+    return [
+      csvCell(m ? m.code : '', true),
+      csvCell(m ? m.name : '', true),
+      csvCell(b.month, true),
+      csvCell(b.kwh, false),
+      csvCell(b.amount, false),
+      csvCell(b.days, false),
+      csvCell(b.activity, false),
+      csvCell(b.billDate || '', true),
+      csvCell(b.prevReading === null ? '' : b.prevReading, false),
+      csvCell(b.currReading === null ? '' : b.currReading, false),
+      csvCell(b.tag || '', true),
+      csvCell(b.note || '', true)
+    ].join(',');
+  });
+  return '\ufeff' + [header.map(h => csvCell(h, true)).join(','), ...rows].join('\r\n');
+}
+
+function csvParseRaw(text){
+  const clean = String(text || '').replace(/^\ufeff/, '');
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  for(let i = 0; i < clean.length; i++){
+    const c = clean[i];
+    if(c === '"'){
+      if(quoted && clean[i + 1] === '"'){ field += '"'; i++; }
+      else if(!quoted && field.length > 0){ throw Error('พบเครื่องหมายคำพูดซ้อนผิดรูปแบบในไฟล์ CSV'); }
+      else quoted = !quoted;
+    } else if(c === ',' && !quoted){
+      row.push(field); field = '';
+    } else if((c === '\n' || c === '\r') && !quoted){
+      if(c === '\r' && clean[i + 1] === '\n') i++;
+      row.push(field);
+      if(row.some(v => v.trim() !== '')) rows.push(row);
+      row = []; field = '';
+    } else {
+      field += c;
+    }
+  }
+  if(quoted) throw Error('ไฟล์ CSV ปิดเครื่องหมายคำพูดไม่ครบ');
+  row.push(field);
+  if(row.some(v => v.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+function parseStrictNumber(raw, label){
+  const rawTrim = String(raw ?? '').trim();
+  if(!rawTrim) throw Error(label + ' ว่าง');
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(rawTrim)) throw Error(label + ' ไม่ใช่ตัวเลขที่ถูกต้อง ("' + raw + '")');
+  const n = Number(rawTrim.replace(/,/g, ''));
+  if(!Number.isFinite(n)) throw Error(label + ' เกินช่วงตัวเลข');
+  return n;
+}
+
+function parseOptionalNumber(raw, label){
+  const rawTrim = String(raw ?? '').trim();
+  if(!rawTrim) return null;
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(rawTrim)) throw Error(label + ' ไม่ใช่ตัวเลขที่ถูกต้อง');
+  const n = Number(rawTrim.replace(/,/g, ''));
+  if(!Number.isFinite(n) || n < 0) throw Error(label + ' ต้องเป็นตัวเลขไม่ติดลบ');
+  return n;
+}
+
+function planCsvImport(text, dataset, options={}){
+  const rawRows = csvParseRaw(text);
+  if(!rawRows.length) throw Error('ไฟล์ CSV ว่างเปล่า');
+  const header = rawRows.shift().map(h => h.trim().toLowerCase());
+  const idx = name => header.indexOf(name);
+  const hasMeterCode = idx('meter_code') >= 0;
+  for(const req of ['month', 'kwh', 'amount']){
+    if(idx(req) < 0) throw Error('ไม่พบคอลัมน์บังคับ: ' + req + ' (ต้องมี month, kwh, amount และควรมี meter_code)');
+  }
+  if(!hasMeterCode && !options.targetMeterId){
+    throw Error('ไฟล์ไม่มีคอลัมน์ meter_code (รูปแบบรุ่น 1) กรุณาเลือกมิเตอร์ปลายทางก่อนนำเข้า');
+  }
+  const meterByCode = new Map(dataset.meters.map(m => [m.code.trim().toLowerCase(), m]));
+  const meterById = new Map(dataset.meters.map(m => [m.id, m]));
+  const existingKeys = new Set(dataset.bills.map(b => b.meterId + '|' + b.month));
+  const seenInFile = new Set();
+  const newMetersMap = new Map();
+  const toAdd = [], toUpdate = [], errors = [];
+
+  rawRows.forEach((cols, rIdx) => {
+    const lineNo = rIdx + 2;
+    try{
+      if(cols.length !== header.length){
+        throw Error('จำนวนคอลัมน์ไม่ตรงกับหัวตาราง (' + cols.length + '/' + header.length + ')');
+      }
+      const get = k => idx(k) >= 0 ? String(cols[idx(k)] ?? '').trim() : '';
+      let meter = null;
+      if(hasMeterCode){
+        const code = get('meter_code');
+        if(!code) throw Error('คอลัมน์ meter_code ว่าง');
+        const lc = code.toLowerCase();
+        meter = meterByCode.get(lc) || newMetersMap.get(lc);
+        if(!meter){
+          if(options.autoCreateMeters){
+            const nameVal = get('meter_name') || code;
+            meter = validateMeter({
+              id: uid('m'), code, name: nameVal,
+              type: 'อื่น ๆ', countsInTotal: true, active: true, note: 'สร้างอัตโนมัติจากการนำเข้า CSV'
+            });
+            newMetersMap.set(lc, meter);
+          } else {
+            throw Error('ไม่พบรหัสมิเตอร์ "' + code + '" ในระบบ (เพิ่มมิเตอร์ก่อน หรือติ๊กสร้างอัตโนมัติ)');
+          }
+        }
+      } else {
+        meter = meterById.get(options.targetMeterId);
+        if(!meter) throw Error('ไม่พบมิเตอร์ปลายทาง');
+      }
+
+      const month = get('month');
+      if(!isValidMonth(month)) throw Error('รูปแบบเดือนไม่ถูกต้อง ("' + month + '") ต้องเป็น YYYY-MM ค.ศ.');
+      const kwh = parseStrictNumber(get('kwh'), 'kwh');
+      const amount = parseStrictNumber(get('amount'), 'amount');
+      const rawDays = get('days');
+      const days = rawDays ? parseStrictNumber(rawDays, 'days') : daysInMonth(month);
+      const rawAct = get('activity');
+      const activity = rawAct ? parseStrictNumber(rawAct, 'activity') : 0;
+      const billDate = get('bill_date');
+      const prevReading = parseOptionalNumber(get('prev_reading'), 'prev_reading');
+      const currReading = parseOptionalNumber(get('curr_reading'), 'curr_reading');
+      const tag = get('tag');
+      const note = get('note');
+
+      const bill = validateBill({
+        id: uid('b'), meterId: meter.id, month, kwh, amount, days, activity, billDate, prevReading, currReading, tag, note
+      });
+
+      const fileKey = meter.code.toLowerCase() + '|' + month;
+      if(seenInFile.has(fileKey)) throw Error('พบมิเตอร์ ' + meter.code + ' เดือน ' + month + ' ซ้ำกันภายในไฟล์');
+      seenInFile.add(fileKey);
+
+      const sysKey = meter.id + '|' + month;
+      const item = { lineNo, meterCode: meter.code, meterName: meter.name, bill, daysInferred: !rawDays };
+      if(existingKeys.has(sysKey)) toUpdate.push(item);
+      else toAdd.push(item);
+    }catch(err){
+      errors.push({ lineNo, message: err.message });
+    }
+  });
+
+  return {
+    format: hasMeterCode ? 'multi' : 'single',
+    totalRows: rawRows.length,
+    newMeters: [...newMetersMap.values()],
+    toAdd, toUpdate, errors
+  };
+}
+
+function createDemoDataset(){
+  const meters = [
+    validateMeter({ id:'dm-1', code:'M-01', name:'อุโบสถ', type:'อาคารศาสนสถาน', countsInTotal:true, active:true, note:'มิเตอร์หลักฝั่งอุโบสถ (ข้อมูลจำลอง)' }),
+    validateMeter({ id:'dm-2', code:'M-02', name:'ศาลาการเปรียญ', type:'อาคารกิจกรรม', countsInTotal:true, active:true, note:'ใช้งานหนักช่วงวันพระและงานบุญ (ข้อมูลจำลอง)' }),
+    validateMeter({ id:'dm-3', code:'M-03', name:'กุฏิสงฆ์', type:'ที่พัก', countsInTotal:true, active:true, note:'ค่าไฟแอร์สูงขึ้นช่วงฤดูร้อน (ข้อมูลจำลอง)' }),
+    validateMeter({ id:'dm-4', code:'M-04', name:'โรงครัวและส่วนกลาง', type:'โรงครัว/ส่วนกลาง', countsInTotal:true, active:true, note:'ปั๊มน้ำและไฟส่องสว่างรอบวัด (ข้อมูลจำลอง)' }),
+    validateMeter({ id:'dm-s1', code:'S-01', name:'แอร์ห้องประชุม/ห้องสมุด', type:'อาคารกิจกรรม', countsInTotal:false, active:true, note:'มิเตอร์ย่อยต่อจาก M-02 เพื่อตรวจสอบภายใน (ไม่บวกซ้ำ)' })
+  ];
+
+  // 24 months: 2025-01 through 2026-12
+  const seasonalFactor = [0.90, 0.96, 1.08, 1.18, 1.14, 1.00, 0.98, 0.95, 0.93, 1.02, 0.94, 0.89];
+  const actPattern     = [4,    5,    7,    12,   6,    5,    9,    10,   6,    11,   7,    9];
+  const meterConfigs = [
+    { id:'dm-1', base:24, trend:0.08, actSens:0.8,  rate:4.22, startRead:12500 },
+    { id:'dm-2', base:42, trend:0.15, actSens:2.6,  rate:4.35, startRead:38200 },
+    { id:'dm-3', base:31, trend:0.12, actSens:0.4,  rate:4.18, startRead:21400 },
+    { id:'dm-4', base:20, trend:0.05, actSens:1.1,  rate:4.15, startRead:16800 },
+    { id:'dm-s1',base:11, trend:0.04, actSens:1.3,  rate:4.35, startRead:4100 }
+  ];
+
+  const bills = [];
+  const meterReads = new Map(meterConfigs.map(c => [c.id, c.startRead]));
+  for(let i = 0; i < 24; i++){
+    const month = (2025 + Math.floor(i / 12)) + '-' + String((i % 12) + 1).padStart(2, '0');
+    const days = daysInMonth(month);
+    const mIdx = i % 12;
+    const activity = actPattern[mIdx];
+    const billDate = month + '-' + String(days).padStart(2, '0');
+    // Simulate LED upgrade saving at M-02 starting 2026-07 (i >= 18)
+    for(const cfg of meterConfigs){
+      const ledDrop = (cfg.id === 'dm-2' && i >= 18) ? -4.5 : 0;
+      const noise = Math.sin(i * 1.9 + cfg.base) * 1.4;
+      const daily = Math.max(4, cfg.base * seasonalFactor[mIdx] + cfg.trend * i + cfg.actSens * (activity - 6) * 0.55 + ledDrop + noise);
+      const kwh = Math.round(daily * days);
+      const ft = (i % 4 === 0 ? 0.05 : i % 4 === 1 ? 0.02 : -0.02);
+      const amount = Math.round(kwh * (cfg.rate + ft) + 38.22);
+      const prevR = meterReads.get(cfg.id);
+      const currR = prevR + kwh;
+      meterReads.set(cfg.id, currR);
+      let tag = '';
+      let note = 'ข้อมูลจำลองเพื่อทดลองระบบ';
+      if(cfg.id === 'dm-2' && i === 18){ tag = 'saving'; note = 'ข้อมูลจำลอง · เปลี่ยนหลอด LED ในศาลาการเปรียญ'; }
+      else if(activity >= 11 && (cfg.id === 'dm-2' || cfg.id === 'dm-4')){ tag = 'event'; note = 'ข้อมูลจำลอง · เดือนมีงานบุญใหญ่หลายวัน'; }
+      else if(cfg.id === 'dm-s1'){ note = 'มิเตอร์ย่อยจำลอง (ไม่นับรวมยอดวัด)'; }
+      bills.push(validateBill({
+        id: 'db-' + cfg.id + '-' + month,
+        meterId: cfg.id, month, kwh, amount, days, activity,
+        billDate, prevReading: prevR, currReading: currR, tag, note
+      }));
+    }
+  }
+
+  const measures = [
+    validateMeasure({ id:'dms-1', name:'เปลี่ยนหลอดฟลูออเรสเซนต์เป็น LED (ศาลา)', meterId:'dm-2', oldW:36, newW:18, count:24, hours:5, days:30, rate:4.5, cost:2400, createdAt:'2026-06-15T00:00:00.000Z' }),
+    validateMeasure({ id:'dms-2', name:'เปลี่ยนแอร์เก่าเป็น Inverter 18,000 BTU (กุฏิ)', meterId:'dm-3', oldW:1650, newW:1150, count:2, hours:6, days:30, rate:4.5, cost:38000, createdAt:'2026-06-20T00:00:00.000Z' })
+  ];
+  return { meters: sortedMeters(meters), bills: sortedBills(bills), measures };
+}
+
+function emptyDataset(){
+  return { meters: [], bills: [], measures: [] };
+}
+
+root.Energy = {
+  METER_TYPES, BILL_TAGS, DEFAULT_SETTINGS,
+  uid, sum, ordinal, fromOrdinal, nextMonth, prevMonth, daysInMonth,
+  isValidMonth, isValidDateStr, dateDiffDays,
+  sortedMeters, sortedBills, autoMeterCode,
+  validateMeter, validateBill, validateMeasure, validateDataset, cleanSettings,
+  parseBackupJson, migrateLegacyV1, migrateLegacyV2,
+  countedMeterIds, activeCountedMeters, aggregateByMonth, matchedComparison,
+  contiguous, forecastSeries, simulateMeasure,
+  csvCell, csvEncodeBills, csvParseRaw, planCsvImport,
+  createDemoDataset, emptyDataset
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script data-app="ui">'use strict';
+const E = Energy;
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+const STORAGE_KEY = 'wat-mabphai-energy-v3';
+const LEGACY_V1_KEY = 'wat-mabphai-energy-v1';
+const LEGACY_V2_KEY = 'wat_mabphai_energy_v2';
+
+const ICONS = {
+  bolt:'m13 2-9 12h7l-1 8 10-13h-7l1-7',
+  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  building:'M4 21V5l8-3 8 3v16 M9 21v-5h6v5 M9 9h1 M14 9h1 M9 13h1 M14 13h1',
+  book:'M12 5C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 1v16',
+  calendar:'M4 5h16v16H4z M8 2v6 M16 2v6 M4 10h16 M8 14h1 M14 14h1 M8 18h1 M14 18h1',
+  bill:'M5 3h14v19l-3-2-4 2-4-2-3 2V3 M8 8h8 M8 12h8 M8 16h4',
+  chart:'M3 3v18h18 M6 15l4-5 4 3 6-8',
+  spark:'m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3',
+  leaf:'M20 3C8 2 2 8 5 15c5 8 16 1 15-12Z M4 21 15 9',
+  report:'M7 3h10v4H7z M7 5H4v17h16V5h-3 M8 12h8 M8 16h5',
+  settings:'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6',
+  plus:'M12 5v14 M5 12h14',
+  download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',
+  upload:'M12 16V4 M7 9l5-5 5 5 M4 17v4h16v-4',
+  edit:'m15 4 5 5 M4 20l5-1L21 7l-5-5L4 15v5',
+  trash:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',
+  close:'M5 5l14 14 M19 5 5 19',
+  info:'M12 16v-5 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  warn:'M12 9v4 M12 17h.01 M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
+  menu:'M3 5h18 M3 12h18 M3 19h18',
+  wallet:'M3 6h17v15H3V6 M3 6V3h14v3 M15 11h7v5h-7z',
+  check:'m4 12 5 5L20 6',
+  print:'M6 8V2h12v6 M6 17H3V8h18v9h-3 M6 14h12v8H6z',
+  search:'M21 21l-6-6 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+  shield:'m12 2 9 4v6c0 5-5 9-9 11-4-2-9-6-9-11V6l9-4 M7 12l3 3 6-6',
+  archive:'M21 8v13H3V8 M1 3h22v5H1z M10 12h4',
+  restore:'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5',
+  save:'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z M17 21v-8H7v8 M7 3v5h8',
+  layers:'m12 2 9 5-9 5-9-5 9-5z m-9 10 9 5 9-5 m-9 5 9 5 9-5'
+};
+
+const icon = (k, cl='') => `<svg class="icon ${cl}" aria-hidden="true" viewBox="0 0 24 24"><path d="${ICONS[k] || ICONS.bolt}"/></svg>`;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d=0) => Number.isFinite(Number(v)) ? Number(v).toLocaleString('th-TH', {minimumFractionDigits:d, maximumFractionDigits:d}) : '—';
+const monthNames = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const shortNames = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const tagLabel = id => (E.BILL_TAGS.find(t => t.id === id) || {label:'ปกติ'}).label;
+const tagColor = id => ({event:'amber', saving:'', maintenance:'red', estimate:'blue'}[id] || 'gray');
+
+function monthLabel(m, short=false){
+  if(!m || !E.isValidMonth(m)) return '—';
+  const [y, n] = m.split('-').map(Number);
+  return (short ? shortNames[n - 1] : monthNames[n - 1]) + ' ' + (y + 543);
+}
+function dateLabel(d){
+  if(!d || !E.isValidDateStr(d)) return '—';
+  const [y, m, day] = d.split('-').map(Number);
+  return day + ' ' + shortNames[m - 1] + ' ' + (y + 543);
+}
+function currentMonth(){
+  try{
+    const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit'}).formatToParts(new Date());
+    return parts.find(x => x.type === 'year').value + '-' + parts.find(x => x.type === 'month').value;
+  }catch(_e){
+    const dt = new Date();
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+  }
+}
+
+const NAV_ITEMS = [
+  ['overview',  'grid',     'ภาพรวมพลังงาน'],
+  ['meters',    'building', 'อาคารและมิเตอร์'],
+  ['bills',     'bill',     'ทะเบียนบิลค่าไฟ'],
+  ['analysis',  'chart',    'วิเคราะห์แนวโน้ม'],
+  ['forecast',  'spark',    'คาดการณ์เดือนถัดไป'],
+  ['simulator', 'leaf',     'จำลองและเทียบมาตรการ'],
+  ['reports',   'report',   'รายงานและส่งออก'],
+  ['guide',     'book',     'ขั้นตอนการใช้งาน'],
+  ['settings',  'settings', 'ตั้งค่าและสำรองข้อมูล']
+];
+
+const SIM_PRESETS = [
+  { label:'หลอด LED 36→18W', name:'เปลี่ยนหลอดฟลูออเรสเซนต์เป็น LED', oldW:36, newW:18, count:24, hours:5, days:30, cost:2400 },
+  { label:'แอร์ Inverter 18k', name:'เปลี่ยนแอร์เก่าเป็น Inverter 18,000 BTU', oldW:1650, newW:1150, count:2, hours:6, days:30, cost:38000 },
+  { label:'ปั๊มน้ำประสิทธิภาพสูง', name:'เปลี่ยนปั๊มน้ำ/ตั้งเวลาทำงาน', oldW:1100, newW:750, count:1, hours:4, days:30, cost:9500 },
+  { label:'พัดลมเพดาน/ตั้งพื้น', name:'เปลี่ยนพัดลมเก่าเป็นมอเตอร์ DC', oldW:65, newW:28, count:10, hours:6, days:30, cost:6500 }
+];
+
+// Capture clean HTML snapshot BEFORE render() modifies DOM
+const CLEAN_HTML_SNAPSHOT = (() => {
+  try{
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('style').forEach(el => { if(el.id !== 'app-styles') el.remove(); });
+    const b = clone.querySelector('body');
+    if(b) b.classList.remove('menu-open');
+    const appEl = clone.querySelector('#app');
+    if(appEl) appEl.innerHTML = '';
+    clone.querySelectorAll('dialog').forEach(d => { d.innerHTML = ''; d.removeAttribute('open'); });
+    const t = clone.querySelector('#toast');
+    if(t){ t.innerHTML = ''; t.className = ''; }
+    return '<!DOCTYPE html>\n' + clone.outerHTML;
+  }catch(_e){
+    return '';
+  }
+})();
+
+// State initialization
+let state = {
+  real: E.emptyDataset(),
+  demo: E.createDemoDataset(),
+  settings: {...E.DEFAULT_SETTINGS},
+  savedAt: null
+};
+let storageOK = true;
+let storageLoadError = false;
+
+try{
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    const parsed = JSON.parse(raw);
+    if(parsed.format === 'wat-mabphai-energy' && parsed.version === 3){
+      state.real = E.validateDataset(parsed.real);
+      state.demo = parsed.demo ? E.validateDataset(parsed.demo) : E.createDemoDataset();
+      state.settings = E.cleanSettings(parsed.settings);
+      state.savedAt = parsed.savedAt || null;
+    } else {
+      throw Error('เวอร์ชันข้อมูลในเครื่องไม่ตรงกับรุ่น 3');
+    }
+  }
+}catch(_e){
+  storageOK = false;
+  storageLoadError = true;
+}
+
+// UI view state
+const validPages = new Set(NAV_ITEMS.map(x => x[0]));
+let page = validPages.has(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+let mode = 'real';
+let menuOpen = false;
+let overviewMonth = '';
+let overviewViewMode = 'month'; // 'month' | 'period'
+let overviewScope = '__all__';
+let overviewYear = 'all';
+let billFilterMeter = '';
+let billFilterYear = 'all';
+let billFilterTag = '';
+let billSearch = '';
+let analysisScope = '__all__';
+let analysisYear = 'all';
+let analysisMetric = 'kwh';
+let forecastScope = '__all__';
+let lastForecast = null;
+let reportScope = '__all__';
+let reportFrom = '';
+let reportTo = '';
+let toastTimer = null;
+let simFormDraft = { name:'เปลี่ยนหลอดฟลูออเรสเซนต์เป็น LED', meterId:'', oldW:36, newW:18, count:24, hours:5, days:30, rate:4.5, cost:2400 };
+let lastChartData = new Map(); // chartId -> array of tooltip objects
+simFormDraft.rate = state.settings.rate;
+
+const ds = () => state[mode];
+const meters = () => E.sortedMeters(ds().meters);
+const bills = () => E.sortedBills(ds().bills);
+const meterById = id => ds().meters.find(m => m.id === id) || null;
+const meterLabel = id => { const m = meterById(id); return m ? m.name + ' (' + m.code + ')' : 'ไม่พบมิเตอร์'; };
+const scopeLabel = sc => sc === '__all__' ? 'ทุกมิเตอร์ที่นับรวมยอดวัด' : meterLabel(sc);
+
+function save(markDirty=false){
+  if(storageLoadError){
+    toast('พบข้อมูลเดิมอ่านไม่ได้ กรุณากู้คืน JSON หรือสำรองข้อมูลเดิมก่อนบันทึก', {type:'error', duration:8000});
+    return false;
+  }
+  if(markDirty && mode === 'real'){
+    state.settings.dirtyCount = (state.settings.dirtyCount || 0) + 1;
+  }
+  try{
+    const payload = {
+      format: 'wat-mabphai-energy',
+      version: 3,
+      real: state.real,
+      demo: state.demo,
+      settings: state.settings,
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    state.savedAt = payload.savedAt;
+    storageOK = true;
+    return true;
+  }catch(_e){
+    storageOK = false;
+    toast('บันทึกลงเบราว์เซอร์ไม่สำเร็จ (พื้นที่อาจเต็ม) กรุณาดาวน์โหลดไฟล์สำรอง JSON ทันที', {type:'error', duration:12000});
+    return false;
+  }
+}
+
+function toast(message, opts={}){
+  const el = $('#toast');
+  const type = opts.type || 'info';
+  const duration = opts.duration ?? (type === 'error' ? 9000 : opts.undoFn ? 10000 : 4500);
+  el.className = 'show' + (type === 'error' ? ' error' : type === 'warn' ? ' warn' : '');
+  el.innerHTML = `<span>${esc(message)}</span>${opts.undoFn ? '<button type="button" id="toast-undo">เลิกทำ</button>' : ''}<button type="button" class="toast-x" id="toast-close" aria-label="ปิดการแจ้งเตือน">×</button>`;
+  clearTimeout(toastTimer);
+  const hide = () => { el.classList.remove('show'); clearTimeout(toastTimer); };
+  $('#toast-close', el).onclick = hide;
+  if(opts.undoFn){
+    $('#toast-undo', el).onclick = () => { hide(); opts.undoFn(); };
+  }
+  if(duration > 0) toastTimer = setTimeout(hide, duration);
+}
+
+function go(p){
+  if(!validPages.has(p)) return;
+  page = p;
+  if(location.hash.slice(1) !== p) location.hash = p;
+  menuOpen = false;
+  render();
+  window.scrollTo({top:0});
+}
+
+function btn(text, action, ico='', type='', extraAttrs=''){
+  return `<button type="button" class="btn ${type}" data-action="${action}" ${extraAttrs}>${ico ? icon(ico, 'sm') : ''}${text}</button>`;
+}
+
+function heading(title, sub, actions=''){
+  return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div>${actions ? `<div class="heading-actions no-print">${actions}</div>` : ''}</div>`;
+}
+
+function stat(title, value, unit, foot, ico, dark=false){
+  return `<div class="stat ${dark ? 'dark' : ''}"><div class="stat-top"><span>${title}</span><span class="stat-icon">${icon(ico, 'sm')}</span></div><div class="stat-value">${value}${unit ? `<span class="unit">${unit}</span>` : ''}</div><div class="stat-foot">${foot}</div></div>`;
+}
+
+function getAllMonths(){
+  return [...new Set(bills().map(b => b.month))].sort();
+}
+function getAllYears(){
+  return [...new Set(bills().map(b => b.month.slice(0, 4)))].sort().reverse();
+}
+
+function thaiMonthPicker(idPrefix, hiddenName, value, opts={}){
+  const allowEmpty = !!opts.allowEmpty;
+  const nowY = Number(currentMonth().slice(0, 4));
+  const valY = value && E.isValidMonth(value) ? Number(value.slice(0, 4)) : 0;
+  const minY = Math.min(nowY - 8, valY || nowY - 8);
+  const maxY = Math.max(nowY + 5, valY || nowY + 5);
+  const selM = value && E.isValidMonth(value) ? value.slice(5, 7) : '';
+  const selY = value && E.isValidMonth(value) ? value.slice(0, 4) : '';
+  let yearsOpts = allowEmpty ? '<option value="">ทุกปี</option>' : '';
+  for(let y = maxY; y >= minY; y--) yearsOpts += `<option value="${y}" ${String(y) === selY ? 'selected' : ''}>พ.ศ. ${y + 543}</option>`;
+  let monthsOpts = allowEmpty ? '<option value="">ทุกเดือน</option>' : '';
+  monthNames.forEach((mn, idx) => {
+    const mm = String(idx + 1).padStart(2, '0');
+    monthsOpts += `<option value="${mm}" ${mm === selM ? 'selected' : ''}>${mn}</option>`;
+  });
+  return `<div class="month-picker" data-month-picker="${idPrefix}" data-allow-empty="${allowEmpty ? '1' : '0'}">
+    <input type="hidden" id="${idPrefix}" name="${hiddenName}" value="${esc(value || '')}">
+    <div class="select-wrap"><select id="${idPrefix}-m" aria-label="เลือกเดือน">${monthsOpts}</select></div>
+    <div class="select-wrap"><select id="${idPrefix}-y" aria-label="เลือกปี พ.ศ.">${yearsOpts}</select></div>
+  </div>`;
+}
+
+function bindMonthPickers(root=document, onChange=null){
+  $$('[data-month-picker]', root).forEach(wrap => {
+    const id = wrap.dataset.monthPicker;
+    const allowEmpty = wrap.dataset.allowEmpty === '1';
+    const hidden = $('#' + id, wrap);
+    const ms = $('#' + id + '-m', wrap);
+    const ys = $('#' + id + '-y', wrap);
+    const sync = (changedEl) => {
+      if(allowEmpty){
+        if(!ms.value && !ys.value) hidden.value = '';
+        else if(ms.value && ys.value) hidden.value = ys.value + '-' + ms.value;
+        else if(changedEl === ms && ms.value && !ys.value){
+          ys.value = currentMonth().slice(0, 4);
+          hidden.value = ys.value + '-' + ms.value;
+        } else if(changedEl === ys && ys.value && !ms.value){
+          ms.value = id.includes('to') ? '12' : '01';
+          hidden.value = ys.value + '-' + ms.value;
+        } else hidden.value = '';
+      } else {
+        if(ms.value && ys.value) hidden.value = ys.value + '-' + ms.value;
+      }
+      if(onChange) onChange(hidden.value, id);
+    };
+    ms.onchange = () => sync(ms);
+    ys.onchange = () => sync(ys);
+  });
+}
+
+function meterOptionsHtml(selectedVal, includeAll=true, activeOnlyForNew=false){
+  const list = meters();
+  let html = '';
+  if(includeAll) html += `<option value="__all__" ${selectedVal === '__all__' ? 'selected' : ''}>ทุกมิเตอร์ (นับรวมยอดวัด)</option>`;
+  const main = list.filter(m => m.countsInTotal && (!activeOnlyForNew || m.active || m.id === selectedVal));
+  const sub = list.filter(m => !m.countsInTotal && (!activeOnlyForNew || m.active || m.id === selectedVal));
+  if(main.length){
+    html += `<optgroup label="มิเตอร์หลัก / บิลอิสระ (นับรวม)">` + main.map(m => `<option value="${esc(m.id)}" ${m.id === selectedVal ? 'selected' : ''}>${esc(m.code)} · ${esc(m.name)}${!m.active ? ' (ปิดใช้งาน)' : ''}</option>`).join('') + `</optgroup>`;
+  }
+  if(sub.length){
+    html += `<optgroup label="มิเตอร์ย่อย (ไม่บวกซ้ำ)">` + sub.map(m => `<option value="${esc(m.id)}" ${m.id === selectedVal ? 'selected' : ''}>${esc(m.code)} · ${esc(m.name)}${!m.active ? ' (ปิดใช้งาน)' : ''}</option>`).join('') + `</optgroup>`;
+  }
+  return html;
+}
+
+function download(name, content, type='text/plain'){
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+
+// SVG Line Chart with Touch & Hover Floating Tooltips
+function renderLineChart(chartId, points, opts={}){
+  if(!points.length) return '<div class="empty-chart">ยังไม่มีข้อมูลเพียงพอสำหรับวาดกราฟ<br>เพิ่มมิเตอร์และบันทึกบิลเพื่อดูแนวโน้ม</div>';
+  const w = 760, h = 266, l = 64, r = 24, t = 22, b = 52;
+  const iw = w - l - r, ih = h - t - b;
+  const series = opts.series || [{ key:'value', label:opts.unit || 'ค่า', color:'#074b57', width:2.6, dash:'', fill:true, dots:true }];
+  const allVals = [];
+  for(const p of points){
+    for(const s of series){
+      const v = p[s.key];
+      if(Number.isFinite(v)) allVals.push(v);
+    }
+  }
+  const maxVal = Math.max(1, ...allVals) * 1.16;
+  const px = i => l + (points.length === 1 ? iw / 2 : (i * iw) / (points.length - 1));
+  const py = v => t + ih * (1 - v / maxVal);
+  const step = Math.max(1, Math.ceil(points.length / 9));
+
+  const tips = [];
+  let svgInner = `<defs><linearGradient id="grad-${chartId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a7c70" stop-opacity=".22"/><stop offset="1" stop-color="#1a7c70" stop-opacity=".01"/></linearGradient></defs>`;
+
+  // Grid lines
+  for(let i = 0; i <= 4; i++){
+    const v = (maxVal * i) / 4;
+    const y = py(v);
+    svgInner += `<line class="chart-grid" x1="${l}" x2="${w - r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    svgInner += `<text class="chart-label" x="${l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end">${fmt(v, maxVal < 10 ? 1 : 0)}</text>`;
+  }
+
+  // Series paths (handle gaps via null cleanly)
+  series.forEach(s => {
+    let d = '';
+    let penDown = false;
+    let firstIdx = -1, lastIdx = -1;
+    points.forEach((p, i) => {
+      const v = p[s.key];
+      if(Number.isFinite(v)){
+        d += (penDown ? 'L' : 'M') + px(i).toFixed(1) + ',' + py(v).toFixed(1) + ' ';
+        if(firstIdx < 0) firstIdx = i;
+        lastIdx = i;
+        penDown = true;
+      } else {
+        penDown = false;
+      }
+    });
+    if(s.fill && d && series.length === 1 && firstIdx >= 0){
+      svgInner += `<path d="${d} L${px(lastIdx).toFixed(1)},${t + ih} L${px(firstIdx).toFixed(1)},${t + ih} Z" fill="url(#grad-${chartId})"/>`;
+    } else if(s.fill && d && firstIdx >= 0 && s.key === series[0].key){
+      const allContig = points.slice(firstIdx, lastIdx + 1).every(p => Number.isFinite(p[s.key]));
+      if(allContig) svgInner += `<path d="${d} L${px(lastIdx).toFixed(1)},${t + ih} L${px(firstIdx).toFixed(1)},${t + ih} Z" fill="url(#grad-${chartId})"/>`;
+    }
+    if(d){
+      svgInner += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.4}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+  });
+
+  // Labels & interactive points
+  points.forEach((p, i) => {
+    const x = px(i);
+    if(i % step === 0 || i === points.length - 1){
+      svgInner += `<text class="chart-label" x="${x.toFixed(1)}" y="${h - 24}" text-anchor="middle">${esc(p.xTop)}<tspan x="${x.toFixed(1)}" dy="14">${esc(p.xBot || '')}</tspan></text>`;
+    }
+    let lines = [];
+    series.forEach(s => {
+      const v = p[s.key];
+      if(Number.isFinite(v)){
+        lines.push(`${esc(s.label)}: ${fmt(v, opts.decimals ?? 1)} ${esc(opts.unit || '')}`);
+        if(s.dots !== false){
+          const isSpecial = p.highlight && s.key === p.highlightKey;
+          svgInner += `<circle class="chart-point" cx="${x.toFixed(1)}" cy="${py(v).toFixed(1)}" r="${isSpecial ? 6 : 3.8}" style="fill:${isSpecial ? '#c49022' : s.color}"/>`;
+        }
+      }
+    });
+    if(p.extraTip) lines.push(esc(p.extraTip));
+    tips.push({ title: p.tipTitle || p.xTop, lines, xPct: (x / w) * 100, yPct: (py(Math.max(0, ...series.map(s => Number.isFinite(p[s.key]) ? p[s.key] : 0))) / h) * 100 });
+    // Milestone tag dot at top
+    if(p.tag){
+      const tc = p.tag === 'saving' ? '#167156' : p.tag === 'maintenance' ? '#ad4139' : '#c49022';
+      svgInner += `<circle cx="${x.toFixed(1)}" cy="${t - 9}" r="4.5" fill="${tc}"><title>${esc(tagLabel(p.tag))}</title></circle>`;
+    }
+    // Larger touch target strip per column
+    const hitW = points.length === 1 ? iw : Math.max(18, iw / points.length);
+    svgInner += `<rect class="chart-hit" data-chart="${chartId}" data-idx="${i}" x="${(x - hitW / 2).toFixed(1)}" y="${t - 10}" width="${hitW.toFixed(1)}" height="${ih + 24}"/>`;
+  });
+
+  lastChartData.set(chartId, tips);
+  return `<div class="chart" data-chart-wrap="${chartId}">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.ariaLabel || 'กราฟพลังงานไฟฟ้า')}">${svgInner}</svg>
+    <div class="chart-tooltip" id="tip-${chartId}" role="tooltip"></div>
+  </div>`;
+}
+
+function bindChartTooltips(){
+  const hideAll = () => $$('.chart-tooltip.show').forEach(el => el.classList.remove('show'));
+  $$('.chart-hit').forEach(rect => {
+    const show = () => {
+      const cid = rect.dataset.chart;
+      const idx = Number(rect.dataset.idx);
+      const data = (lastChartData.get(cid) || [])[idx];
+      const tip = $('#tip-' + cid);
+      if(!data || !tip) return;
+      hideAll();
+      const clampedX = Math.max(16, Math.min(84, data.xPct));
+      tip.innerHTML = `<strong>${esc(data.title)}</strong>${data.lines.join('<br>')}`;
+      tip.style.left = clampedX + '%';
+      tip.style.top = Math.max(18, data.yPct) + '%';
+      tip.classList.add('show');
+    };
+    rect.onpointerenter = e => { if(e.pointerType === 'mouse') show(); };
+    rect.onpointerleave = e => { if(e.pointerType === 'mouse') hideAll(); };
+    rect.onclick = e => { e.stopPropagation(); show(); };
+  });
+}
+
+// Building breakdown bar list (never hides 0 kWh, shows full names via title, labels sub-meters)
+function renderBuildingBars(month, showSubSeparate=true){
+  const list = meters();
+  if(!list.length) return '<div class="empty-chart">ยังไม่มีอาคาร/มิเตอร์ในระบบ</div>';
+  const monthRows = bills().filter(b => b.month === month);
+  const byMeter = new Map(monthRows.map(b => [b.meterId, b]));
+  const items = list.filter(m => byMeter.has(m.id)).map(m => {
+    const b = byMeter.get(m.id);
+    return { meter: m, bill: b, kwh: b.kwh, amount: b.amount };
+  });
+  if(!items.length) return `<div class="empty-chart">ยังไม่มีบิลบันทึกในเดือน ${monthLabel(month)}</div>`;
+  const mainItems = items.filter(x => x.meter.countsInTotal).sort((a, b) => b.kwh - a.kwh);
+  const subItems = items.filter(x => !x.meter.countsInTotal).sort((a, b) => b.kwh - a.kwh);
+  const maxMain = Math.max(0, ...mainItems.map(x => x.kwh));
+  const maxSub = Math.max(0, ...subItems.map(x => x.kwh));
+  const maxAll = Math.max(maxMain, maxSub);
+
+  const renderRow = (x, isSub) => {
+    const pct = maxAll > 0 ? Math.max(x.kwh === 0 ? 0 : 2, (x.kwh / maxAll) * 100) : 0;
+    const share = (!isSub && E.sum(mainItems, 'kwh') > 0) ? (x.kwh / E.sum(mainItems, 'kwh')) * 100 : null;
+    return `<div class="bar-item">
+      <div class="bar-head">
+        <span class="bar-name" title="${esc(x.meter.name)} (${esc(x.meter.code)})">
+          <span class="meter-code">${esc(x.meter.code)}</span>
+          ${esc(x.meter.name)}
+          ${isSub ? '<span class="tag teal">ย่อย</span>' : ''}
+        </span>
+        <span class="bar-val">${fmt(x.kwh, 1)} kWh${share !== null ? ` <span class="muted" style="font-weight:400">(${fmt(share, 0)}%)</span>` : ''}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${x.kwh === 0 ? 'zero' : isSub ? 'sub' : ''}" style="width:${pct}%"></div></div>
+    </div>`;
+  };
+
+  let html = `<div class="bar-list">${mainItems.map(x => renderRow(x, false)).join('')}`;
+  if(showSubSeparate && subItems.length){
+    html += `<div style="border-top:1px dashed var(--line-strong);padding-top:10px;margin-top:4px;font-size:.78rem;color:var(--muted)">มิเตอร์ย่อยตรวจสอบภายใน (ไม่บวกซ้ำกับยอดรวมวัด)</div>`;
+    html += subItems.map(x => renderRow(x, true)).join('');
+  }
+  html += '</div>';
+  return html;
+}
+
+// ---------- PAGES ----------
+
+function pageOverview(){
+  const mList = meters();
+  const bList = bills();
+  const allMs = getAllMonths();
+  if(!allMs.includes(overviewMonth)) overviewMonth = allMs.at(-1) || '';
+  if(overviewScope !== '__all__' && !meterById(overviewScope)) overviewScope = '__all__';
+  const years = getAllYears();
+  if(overviewYear !== 'all' && !years.includes(overviewYear)) overviewYear = 'all';
+
+  const actions = btn('เพิ่มมิเตอร์', 'add-meter', 'building') +
+                  btn('บันทึกบิลค่าไฟ', 'add-bill', 'plus', 'primary');
+
+  if(!mList.length){
+    return heading('ภาพรวมพลังงาน', 'ติดตามค่าไฟแยกอาคารและมิเตอร์ วิเคราะห์แนวโน้ม และวางแผนประหยัดจากข้อมูล', actions) +
+      `<div class="card spaced"><div class="empty">
+        <div class="empty-mark">${icon('building', 'large')}</div>
+        <h2>เริ่มต้นใช้งานสำหรับวัดมาบไผ่</h2>
+        <p>เพิ่มอาคาร/มิเตอร์ชุดแรก (เช่น อุโบสถ ศาลาการเปรียญ กุฏิสงฆ์) จากนั้นบันทึกบิลค่าไฟ<br>หรือกดทดลองระบบเพื่อสำรวจข้อมูลจำลอง 24 เดือน 5 มิเตอร์ (รวมมิเตอร์ย่อย 1 จุด)</p>
+        <div class="heading-actions">${btn('เพิ่มมิเตอร์แรก', 'add-meter', 'plus', 'primary')}${btn('ทดลองข้อมูลจำลอง 24 เดือน', 'switch-demo', 'chart')}</div>
+      </div></div>
+      <div class="steps">
+        <div class="step"><div class="step-icon">${icon('building')}</div><h3>1. ตั้งค่ามิเตอร์ไม่จำกัดจุด</h3><p>แยกมิเตอร์หลัก/อิสระที่นับรวมยอดวัด ออกจากมิเตอร์ย่อยเพื่อป้องกันการบวกหน่วยซ้ำ</p></div>
+        <div class="step"><div class="step-icon">${icon('bill')}</div><h3>2. บันทึกบิลและเลขมิเตอร์</h3><p>เก็บ kWh ยอดเงิน วันอ่านหน่วย จำนวนวันรอบบิล และวันกิจกรรม เพื่อเทียบ kWh/วัน ได้แม่นยำ</p></div>
+        <div class="step"><div class="step-icon">${icon('spark')}</div><h3>3. วิเคราะห์ คาดการณ์ & ประหยัด</h3><p>เทียบเดือนก่อนเฉพาะมิเตอร์ที่ข้อมูลครบ คาดการณ์ด้วย 3 โมเดล และเทียบหลายมาตรการประหยัดไฟ</p></div>
+      </div>`;
+  }
+
+  const countedActive = E.activeCountedMeters(mList);
+  const toolbar = `<div class="toolbar">
+    <div class="left">
+      <div class="seg" role="tablist" aria-label="มุมมองภาพรวม">
+        <button data-ov-mode="month" class="${overviewViewMode === 'month' ? 'active' : ''}" aria-pressed="${overviewViewMode === 'month'}">รายเดือน</button>
+        <button data-ov-mode="period" class="${overviewViewMode === 'period' ? 'active' : ''}" aria-pressed="${overviewViewMode === 'period'}">สะสมตามช่วง</button>
+      </div>
+      <div class="select-wrap"><select id="ov-scope" aria-label="เลือกขอบเขตมิเตอร์">${meterOptionsHtml(overviewScope, true)}</select></div>
+      ${overviewViewMode === 'month' && allMs.length
+        ? `<div class="select-wrap"><select id="ov-month" aria-label="เลือกเดือน">${[...allMs].reverse().map(m => `<option value="${m}" ${m === overviewMonth ? 'selected' : ''}>${monthLabel(m)}</option>`).join('')}</select></div>`
+        : `<div class="select-wrap"><select id="ov-year" aria-label="เลือกปี"><option value="all">ทุกปี</option>${years.map(y => `<option value="${y}" ${y === overviewYear ? 'selected' : ''}>ปี พ.ศ. ${+y + 543}</option>`).join('')}</select></div>`
+      }
+    </div>
+    <span class="tag ${mode === 'demo' ? 'amber' : 'gray'}">${mode === 'demo' ? 'ข้อมูลจำลอง' : 'ข้อมูลจริง'} · ${mList.length} มิเตอร์ · ${bList.length} บิล</span>
+  </div>`;
+
+  if(!bList.length){
+    return heading('ภาพรวมพลังงาน', 'ติดตามค่าไฟแยกอาคารและมิเตอร์ วิเคราะห์แนวโน้ม และวางแผนประหยัดจากข้อมูล', actions) + toolbar +
+      `<div class="card"><div class="empty">
+        <div class="empty-mark">${icon('bill', 'large')}</div>
+        <h2>มี ${mList.length} มิเตอร์แล้ว รอบันทึกบิลใบแรก</h2>
+        <p>เริ่มบันทึกบิลรายเดือนหรือนำเข้าจากไฟล์ CSV เพื่อดูกราฟและเปรียบเทียบการใช้ไฟ</p>
+        <div class="heading-actions">${btn('บันทึกบิลใบแรก', 'add-bill', 'plus', 'primary')}${btn('นำเข้า CSV', 'open-import', 'upload')}</div>
+      </div></div>`;
+  }
+
+  let kpisHtml = '';
+  let insightHtml = '';
+  const seriesAll = E.aggregateByMonth(bList, mList, overviewScope);
+  const seriesFiltered = overviewViewMode === 'period' && overviewYear !== 'all'
+    ? seriesAll.filter(r => r.month.startsWith(overviewYear))
+    : seriesAll;
+
+  if(overviewViewMode === 'month' && overviewMonth){
+    const countedIds = E.countedMeterIds(mList);
+    const scopeRows = overviewScope === '__all__'
+      ? bList.filter(b => b.month === overviewMonth && countedIds.has(b.meterId))
+      : bList.filter(b => b.month === overviewMonth && b.meterId === overviewScope);
+    const mKwh = E.sum(scopeRows, 'kwh');
+    const mAmt = E.sum(scopeRows, 'amount');
+    const mDaily = scopeRows.reduce((s, r) => s + r.kwh / r.days, 0);
+    const cmp = E.matchedComparison(bList, mList, overviewMonth, overviewScope);
+    const meterText = overviewScope === '__all__'
+      ? `${scopeRows.length} / ${countedActive.length}`
+      : (scopeRows.length ? 'บันทึกแล้ว' : 'ยังไม่บันทึก');
+    const meterSub = overviewScope === '__all__'
+      ? (scopeRows.length < countedActive.length ? `ยังขาด ${countedActive.length - scopeRows.length} มิเตอร์ใช้งาน` : 'ครบทุกมิเตอร์หลักที่ใช้งาน')
+      : esc(meterLabel(overviewScope));
+
+    let momVal = '—', momFoot = 'ต้องมีบิลเดือนก่อนหน้าที่ต่อเนื่อง';
+    if(cmp.comparable){
+      if(cmp.dailyPct === null){
+        momVal = '—'; momFoot = `เดือนก่อน (${monthLabel(cmp.prevMonth, true)}) ใช้ 0 kWh`;
+      } else {
+        const cls = cmp.dailyPct > 0 ? 'negative' : cmp.dailyPct < 0 ? 'positive' : 'neutral';
+        momVal = `<span class="${cls}">${cmp.dailyPct > 0 ? '+' : ''}${fmt(cmp.dailyPct, 1)}%</span>`;
+        momFoot = `ฐาน kWh/วัน เทียบ ${monthLabel(cmp.prevMonth, true)}` + (cmp.isPartial ? ` · เฉพาะ ${cmp.matchedCount} มิเตอร์ที่ครบทั้ง 2 เดือน` : '');
+      }
+    } else if(cmp.reason === 'no-prev'){
+      momFoot = `ไม่มีข้อมูลเดือน ${monthLabel(cmp.prevMonth, true)}`;
+    }
+
+    kpisHtml = `<div class="stats-grid">
+      ${stat('ค่าไฟรวม · ' + monthLabel(overviewMonth, true), scopeRows.length ? fmt(mAmt) : '—', 'บาท', scopeRows.length ? (mKwh > 0 ? `เฉลี่ย ${fmt(mAmt / mKwh, 2)} บาท/kWh` : 'มียอดขั้นต่ำ/ค่าบริการ') : 'ไม่มีบิลในเดือนนี้', 'wallet', true)}
+      ${stat('พลังงานที่ใช้', scopeRows.length ? fmt(mKwh, 1) : '—', 'kWh', scopeRows.length ? `เฉลี่ย ${fmt(mDaily, 1)} kWh/วัน` : '—', 'bolt')}
+      ${stat(overviewScope === '__all__' ? 'มิเตอร์หลักที่บันทึก' : 'สถานะรอบบิล', meterText, overviewScope === '__all__' ? 'จุด' : '', meterSub, 'building')}
+      ${stat('เทียบเดือนก่อน (kWh/วัน)', momVal, '', momFoot, 'chart')}
+    </div>`;
+
+    const partialBanner = cmp.comparable && cmp.isPartial
+      ? `<div class="banner warning">${icon('warn')}<span class="banner-body"><strong>ข้อมูลยังไม่ครบทุกมิเตอร์:</strong> เดือน ${monthLabel(overviewMonth)} บันทึก ${cmp.currMeterCount}/${cmp.totalActiveCount} มิเตอร์หลักที่ใช้งาน การเปรียบเทียบ MoM จึงคิด<strong>เฉพาะ ${cmp.matchedCount} มิเตอร์ที่มีบิลครบทั้งสองเดือน</strong>เพื่อไม่ให้ตัวเลขหลอกตา</span></div>`
+      : '';
+
+    // Insights card
+    const s = state.settings;
+    const budgetBox = overviewScope === '__all__' && s.budget > 0
+      ? `<div class="insight-row">
+          <strong>งบประมาณทั้งวัด ${fmt(s.budget)} บาท/เดือน</strong>
+          <p>${scopeRows.length ? (mAmt > s.budget ? `<span class="negative">เกินงบ ${fmt(mAmt - s.budget)} บาท</span>` : `<span class="positive">อยู่ในงบ (เหลือ ${fmt(s.budget - mAmt)} บาท)</span>`) : 'ยังไม่มีบิลเดือนนี้'}</p>
+          ${scopeRows.length ? `<div class="progress"><span style="width:${Math.min(100, (mAmt / s.budget) * 100)}%;background:${mAmt > s.budget ? '#ad4139' : '#167156'}"></span></div>` : ''}
+        </div>`
+      : '';
+
+    const rankedMain = bList.filter(b => b.month === overviewMonth && countedIds.has(b.meterId)).sort((a, b) => b.kwh - a.kwh);
+    const highest = rankedMain[0];
+    const alerts = [];
+    for(const m of mList.filter(x => x.active)){
+      const c = E.matchedComparison(bList, mList, overviewMonth, m.id);
+      if(c.comparable && c.dailyPct !== null && c.dailyPct > s.threshold){
+        alerts.push(`${m.code} ${m.name} เพิ่ม +${fmt(c.dailyPct, 1)}%`);
+      }
+    }
+
+    insightHtml = `<section class="card card-pad">
+      <div class="insight-head">${icon('spark')}<h2>สิ่งที่ควรตรวจสอบ · ${monthLabel(overviewMonth, true)}</h2></div>
+      <div class="insight-row">
+        <span class="tag ${alerts.length ? 'amber' : ''}">${alerts.length ? 'พบจุดควรตรวจ ' + alerts.length + ' แห่ง' : 'อยู่ในเกณฑ์ปกติ'}</span>
+        <p>${alerts.length ? alerts.map(a => esc(a)).join(' · ') : `ไม่มีมิเตอร์ใดเพิ่มเกินเกณฑ์ ${fmt(s.threshold)}% (ฐาน kWh/วัน)`}</p>
+      </div>
+      ${budgetBox}
+      ${highest ? `<div class="callout">อาคารที่ใช้ไฟสูงสุดในเดือนนี้คือ <strong>${esc(meterLabel(highest.meterId))}</strong> (${fmt(highest.kwh, 1)} kWh) ควรตรวจสอบแอร์ ปั๊มน้ำ และอุปกรณ์ที่เปิดค้าง</div>` : ''}
+    </section>`;
+
+    const monthBillsAll = bList.filter(b => b.month === overviewMonth);
+    const chartPts = seriesAll.slice(-12).map(r => ({
+      xTop: shortNames[+r.month.slice(5) - 1],
+      xBot: String(+r.month.slice(0, 4) + 543),
+      tipTitle: monthLabel(r.month) + (r.billCount < r.totalCountedMeters && overviewScope === '__all__' ? ` (${r.billCount}/${r.totalCountedMeters} มิเตอร์)` : ''),
+      value: r.kwh,
+      tag: r.tags[0] || '',
+      extraTip: `ค่าไฟ ${fmt(r.amount)} บาท · ${fmt(r.daily, 1)} kWh/วัน`
+    }));
+
+    return heading('ภาพรวมพลังงาน', `${esc(state.settings.templeName)} · ${esc(state.settings.province)} · ติดตามค่าไฟแยกมิเตอร์`, actions) +
+      toolbar + partialBanner + kpisHtml +
+      `<div class="grid-main">
+        <section class="card">
+          <div class="card-header"><div><h2>สัดส่วนหน่วยไฟแยกอาคาร · ${monthLabel(overviewMonth)}</h2><p>แสดงทั้งมิเตอร์หลัก (นับรวม) และมิเตอร์ย่อย (แยกตรวจสอบ) ไม่ซ่อนบิล 0 kWh</p></div></div>
+          <div class="card-body">${renderBuildingBars(overviewMonth, true)}</div>
+        </section>
+        ${insightHtml}
+      </div>
+      <div class="grid-main">
+        <section class="card">
+          <div class="card-header"><div><h2>แนวโน้มหน่วยไฟ 12 เดือนล่าสุด</h2><p>${esc(scopeLabel(overviewScope))} · แตะหรือชี้จุดเพื่อดูรายละเอียด</p></div>${btn('วิเคราะห์เชิงลึก', 'analysis', 'chart', 'small')}</div>
+          ${renderLineChart('ov-trend', chartPts, { unit:'kWh', ariaLabel:'แนวโน้มหน่วยไฟ 12 เดือนล่าสุด' })}
+        </section>
+        <section class="card">
+          <div class="card-header"><div><h2>บิลในเดือน ${monthLabel(overviewMonth, true)}</h2><p>${monthBillsAll.length} รายการ (รวมมิเตอร์ย่อยถ้ามี)</p></div>${btn('ดูทั้งหมด', 'bills', 'bill', 'small')}</div>
+          ${renderMiniBillTable(monthBillsAll)}
+        </section>
+      </div>`;
+  } else {
+    // Period / Cumulative mode
+    const totalAmt = E.sum(seriesFiltered, 'amount');
+    const totalKwh = E.sum(seriesFiltered, 'kwh');
+    const totalDays = seriesFiltered.reduce((s, r) => s + r.avgDays, 0);
+    const avgMonthly = seriesFiltered.length ? totalAmt / seriesFiltered.length : 0;
+    const latest = seriesFiltered.at(-1);
+    const peak = [...seriesFiltered].sort((a, b) => b.daily - a.daily)[0];
+
+    kpisHtml = `<div class="stats-grid">
+      ${stat('ค่าไฟสะสม', seriesFiltered.length ? fmt(totalAmt) : '—', 'บาท', `${seriesFiltered.length} เดือนที่มีข้อมูล`, 'wallet', true)}
+      ${stat('พลังงานสะสม', seriesFiltered.length ? fmt(totalKwh, 1) : '—', 'kWh', totalKwh > 0 ? `เฉลี่ย ${fmt(totalAmt / totalKwh, 2)} บาท/kWh` : '—', 'bolt')}
+      ${stat('ค่าไฟเฉลี่ยต่อเดือน', seriesFiltered.length ? fmt(avgMonthly) : '—', 'บาท', esc(scopeLabel(overviewScope)), 'bill')}
+      ${stat('ใช้ไฟต่อวันสูงสุด', peak ? fmt(peak.daily, 1) : '—', 'kWh/วัน', peak ? monthLabel(peak.month, true) : '—', 'chart')}
+    </div>`;
+
+    const chartPts = seriesFiltered.map(r => ({
+      xTop: shortNames[+r.month.slice(5) - 1],
+      xBot: String(+r.month.slice(0, 4) + 543),
+      tipTitle: monthLabel(r.month),
+      value: r.kwh,
+      tag: r.tags[0] || '',
+      extraTip: `ค่าไฟ ${fmt(r.amount)} บาท · ${fmt(r.daily, 1)} kWh/วัน`
+    }));
+
+    const recentBills = bills()
+      .filter(b => (overviewScope === '__all__' ? E.countedMeterIds(mList).has(b.meterId) : b.meterId === overviewScope))
+      .filter(b => overviewYear === 'all' || b.month.startsWith(overviewYear))
+      .reverse().slice(0, 8);
+
+    return heading('ภาพรวมพลังงาน (สะสมตามช่วง)', `${esc(state.settings.templeName)} · ${esc(state.settings.province)}`, actions) +
+      toolbar + kpisHtml +
+      `<section class="card spaced">
+        <div class="card-header"><div><h2>แนวโน้มหน่วยไฟรายเดือน</h2><p>${esc(scopeLabel(overviewScope))} · ${seriesFiltered.length} เดือน</p></div>${btn('วิเคราะห์เชิงลึก', 'analysis', 'chart', 'small')}</div>
+        ${renderLineChart('ov-period-trend', chartPts, { unit:'kWh', ariaLabel:'แนวโน้มหน่วยไฟสะสมตามช่วง' })}
+      </section>
+      <section class="card">
+        <div class="card-header"><div><h2>บิลล่าสุดในช่วงที่เลือก</h2><p>แสดง 8 รายการล่าสุด</p></div>${btn('ดูทะเบียนทั้งหมด', 'bills', 'bill', 'small')}</div>
+        ${renderFullBillTable(recentBills, { compact:true })}
+      </section>`;
+  }
+}
+
+function renderMiniBillTable(rows){
+  if(!rows.length) return '<div class="empty-chart">ไม่มีบิลในเดือนนี้</div>';
+  return `<div class="table-scroll"><table><thead><tr><th>มิเตอร์</th><th class="num">kWh</th><th class="num">บาท</th></tr></thead><tbody>
+    ${rows.map(b => {
+      const m = meterById(b.meterId);
+      return `<tr><td><strong>${esc(m ? m.code : '—')}</strong> ${esc(m ? m.name : '')} ${m && !m.countsInTotal ? '<span class="tag teal">ย่อย</span>' : ''}</td><td class="num">${fmt(b.kwh, 1)}</td><td class="num">${fmt(b.amount)}</td></tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
+
+function pageMeters(){
+  const mList = meters();
+  const bList = bills();
+  const counted = mList.filter(m => m.countsInTotal && m.active).length;
+  const subCount = mList.filter(m => !m.countsInTotal && m.active).length;
+  const archived = mList.filter(m => !m.active).length;
+
+  return heading('อาคารและมิเตอร์', 'จัดการจุดใช้ไฟไม่จำกัดจำนวน แยกมิเตอร์หลักออกจากมิเตอร์ย่อยเพื่อป้องกันการบวกหน่วยซ้ำ', btn('เพิ่มอาคาร / มิเตอร์', 'add-meter', 'plus', 'primary')) +
+    `<div class="stats-grid">
+      ${stat('มิเตอร์ทั้งหมด', fmt(mList.length), 'จุด', 'รวมทั้งที่ใช้งานและปิดใช้งาน', 'building', true)}
+      ${stat('นับรวมยอดวัด (ใช้งาน)', fmt(counted), 'จุด', 'บิลจากการไฟฟ้า / มิเตอร์อิสระ', 'bolt')}
+      ${stat('มิเตอร์ย่อยตรวจสอบ', fmt(subCount), 'จุด', 'ไม่บวกซ้ำกับยอดรวมวัด', 'layers')}
+      ${stat('ปิดใช้งาน (เก็บประวัติ)', fmt(archived), 'จุด', 'ยังดูข้อมูลย้อนหลังได้ครบ', 'archive')}
+    </div>` +
+    (mList.length ? `<div class="meter-grid">${mList.map(m => {
+      const mb = bList.filter(b => b.meterId === m.id).sort((a, b) => b.month.localeCompare(a.month));
+      const last = mb[0];
+      return `<article class="meter-card ${!m.active ? 'inactive' : ''}">
+        <div class="meter-card-head">
+          <div>
+            <span class="meter-code">${esc(m.code)}</span>
+            <h3 style="margin-top:7px">${esc(m.name)}</h3>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span class="tag ${m.countsInTotal ? '' : 'teal'}">${m.countsInTotal ? 'นับรวมยอดวัด' : 'มิเตอร์ย่อย'}</span>
+            ${!m.active ? '<span class="tag gray">ปิดใช้งาน</span>' : ''}
+          </div>
+        </div>
+        <div class="meter-meta">
+          <div>ประเภท: <strong>${esc(m.type)}</strong></div>
+          <div>จำนวนบิลที่บันทึก: <strong>${mb.length}</strong> เดือน</div>
+          <div>บิลล่าสุด: ${last ? `<strong>${monthLabel(last.month, true)}</strong> · ${fmt(last.kwh, 1)} kWh (${fmt(last.amount)} บาท)` : 'ยังไม่มีข้อมูล'}</div>
+          ${m.note ? `<div style="margin-top:4px;font-style:normal">${esc(m.note)}</div>` : ''}
+        </div>
+        <div class="meter-actions">
+          <button type="button" class="btn small soft" data-view-meter-bills="${esc(m.id)}">ดูบิล</button>
+          <button type="button" class="btn small" data-edit-meter="${esc(m.id)}">${icon('edit', 'sm')}แก้ไข</button>
+          <button type="button" class="btn small" data-toggle-meter="${esc(m.id)}">${icon(m.active ? 'archive' : 'restore', 'sm')}${m.active ? 'ปิดใช้งาน' : 'เปิดใช้'}</button>
+          ${mb.length === 0 ? `<button type="button" class="btn small danger" data-del-meter="${esc(m.id)}" aria-label="ลบมิเตอร์ ${esc(m.name)}">${icon('trash', 'sm')}</button>` : ''}
+        </div>
+      </article>`;
+    }).join('')}</div>` : `<div class="card"><div class="empty">
+      <div class="empty-mark">${icon('building', 'large')}</div>
+      <h2>ยังไม่มีอาคารหรือมิเตอร์</h2>
+      <p>เพิ่มมิเตอร์จุดแรกของวัด เช่น อุโบสถ ศาลาการเปรียญ กุฏิสงฆ์ หรือมิเตอร์หลักหน้าวัด</p>
+      <div class="heading-actions">${btn('เพิ่มมิเตอร์แรก', 'add-meter', 'plus', 'primary')}</div>
+    </div></div>`) +
+    `<div class="banner info" style="margin-top:20px">${icon('info')}<span class="banner-body"><strong>แนวทางจัดการเมื่อเปลี่ยนมิเตอร์จริง:</strong> หากเปลี่ยนเครื่องมิเตอร์หรือเลิกใช้จุดใด ให้กด <strong>“ปิดใช้งาน”</strong> เพื่อรักษาประวัติบิลเดิมไว้ ไม่ต้องลบข้อมูล ส่วนมิเตอร์ย่อยที่ติดพ่วงหลังมิเตอร์หลัก ให้ตั้งเป็น <strong>“มิเตอร์ย่อย”</strong> ระบบจะไม่นำไปบวกซ้ำกับยอดค่าไฟรวมของวัด</span></div>`;
+}
+
+function getFilteredBills(){
+  const q = billSearch.trim().toLowerCase();
+  return [...bills()].reverse().filter(b => {
+    if(billFilterMeter && b.meterId !== billFilterMeter) return false;
+    if(billFilterYear !== 'all' && !b.month.startsWith(billFilterYear)) return false;
+    if(billFilterTag !== ''){
+      if(billFilterTag === 'normal' ? b.tag !== '' : b.tag !== billFilterTag) return false;
+    }
+    if(q){
+      const m = meterById(b.meterId);
+      const hay = (monthLabel(b.month) + ' ' + b.month + ' ' + (m ? m.code + ' ' + m.name : '') + ' ' + b.note + ' ' + tagLabel(b.tag)).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderFullBillTable(rows, opts={}){
+  if(!rows.length){
+    return bills().length
+      ? '<div class="empty"><h2>ไม่พบรายการบิลตามเงื่อนไข</h2><p>ลองเปลี่ยนมิเตอร์ ปี หรือล้างคำค้นหา</p></div>'
+      : `<div class="empty"><div class="empty-mark">${icon('bill', 'large')}</div><h2>ยังไม่มีข้อมูลบิลค่าไฟ</h2><p>เพิ่มบิลแรกหรือนำเข้าจากไฟล์ CSV</p><div class="heading-actions">${btn('บันทึกบิลแรก', 'add-bill', 'plus', 'primary')}${btn('นำเข้า CSV', 'open-import', 'upload')}</div></div>`;
+  }
+  const totalKwh = E.sum(rows, 'kwh');
+  const totalAmt = E.sum(rows, 'amount');
+  const totalDays = E.sum(rows, 'days');
+  const compact = !!opts.compact;
+  const readOnly = !!opts.readOnly;
+  const showMeter = opts.showMeter !== false;
+  return `<div class="table-scroll"><table>
+    <thead><tr>
+      <th>เดือนรอบบิล</th>
+      ${showMeter ? '<th>อาคาร / มิเตอร์</th>' : ''}
+      ${!compact ? '<th>วันอ่านหน่วย</th><th class="num">เลขมิเตอร์</th>' : ''}
+      <th class="num">หน่วย (kWh)</th>
+      <th class="num">วันรอบบิล</th>
+      <th class="num">kWh/วัน</th>
+      <th class="num">ยอดเงิน (บาท)</th>
+      <th class="num">บาท/kWh</th>
+      ${!compact ? '<th class="num">วันกิจกรรม</th><th>แท็ก / หมายเหตุ</th>' : ''}
+      ${!readOnly ? '<th class="num no-print">จัดการ</th>' : ''}
+    </tr></thead>
+    <tbody>
+      ${rows.map(b => {
+        const m = meterById(b.meterId);
+        const daily = b.days > 0 ? b.kwh / b.days : 0;
+        const unitCost = b.kwh > 0 ? b.amount / b.kwh : null;
+        const readStr = (b.prevReading !== null && b.currReading !== null) ? `${fmt(b.prevReading)}→${fmt(b.currReading)}` : '—';
+        return `<tr>
+          <td class="nowrap"><strong>${monthLabel(b.month, true)}</strong></td>
+          ${showMeter ? `<td class="nowrap"><span class="meter-code">${esc(m ? m.code : '—')}</span> ${esc(m ? m.name : 'ไม่พบ')} ${m && !m.countsInTotal ? '<span class="tag teal">ย่อย</span>' : ''}</td>` : ''}
+          ${!compact ? `<td class="nowrap muted">${dateLabel(b.billDate)}</td><td class="num nowrap muted">${readStr}</td>` : ''}
+          <td class="num">${fmt(b.kwh, 2)}</td>
+          <td class="num">${b.days}</td>
+          <td class="num">${fmt(daily, 2)}</td>
+          <td class="num">${fmt(b.amount, 2)}</td>
+          <td class="num muted">${unitCost === null ? '—' : fmt(unitCost, 2)}</td>
+          ${!compact ? `<td class="num">${b.activity}</td><td class="notes-cell">${b.tag ? `<span class="tag ${tagColor(b.tag)}" style="margin-right:4px">${esc(tagLabel(b.tag))}</span>` : ''}${esc(b.note) || (b.tag ? '' : '<span class="muted">—</span>')}</td>` : ''}
+          ${!readOnly ? `<td class="no-print"><div class="table-actions">
+            <button type="button" class="btn icon-only small" data-edit-bill="${esc(b.id)}" aria-label="แก้ไขบิล ${monthLabel(b.month)} ${esc(m ? m.name : '')}">${icon('edit', 'sm')}</button>
+            <button type="button" class="btn icon-only small" data-del-bill="${esc(b.id)}" aria-label="ลบบิล ${monthLabel(b.month)} ${esc(m ? m.name : '')}">${icon('trash', 'sm')}</button>
+          </div></td>` : ''}
+        </tr>`;
+      }).join('')}
+    </tbody>
+    ${!compact ? `<tfoot><tr>
+      <td colspan="${(showMeter ? 4 : 3)}">รวมทั้งหมด ${rows.length} รายการ</td>
+      <td class="num">${fmt(totalKwh, 2)}</td>
+      <td class="num">${fmt(totalDays)}</td>
+      <td class="num">${totalDays > 0 ? fmt(totalKwh / totalDays, 2) : '—'}</td>
+      <td class="num">${fmt(totalAmt, 2)}</td>
+      <td class="num">${totalKwh > 0 ? fmt(totalAmt / totalKwh, 2) : '—'}</td>
+      <td colspan="${readOnly ? 2 : 3}"></td>
+    </tr></tfoot>` : ''}
+  </table></div>`;
+}
+
+function pageBills(){
+  const years = getAllYears();
+  if(billFilterYear !== 'all' && !years.includes(billFilterYear)) billFilterYear = 'all';
+  if(billFilterMeter && !meterById(billFilterMeter)) billFilterMeter = '';
+  const rows = getFilteredBills();
+
+  return heading('ทะเบียนบิลค่าไฟ', 'ป้องกันบิลซ้ำมิเตอร์และเดือนเดียวกัน พร้อมค้นหาแบบไม่ขัดจังหวะการพิมพ์ภาษาไทย',
+    btn('นำเข้า CSV', 'open-import', 'upload') + btn('บันทึกบิลค่าไฟ', 'add-bill', 'plus', 'primary')) +
+    `<div class="toolbar">
+      <div class="left">
+        <div class="select-wrap"><select id="bill-f-meter" aria-label="กรองมิเตอร์"><option value="">ทุกมิเตอร์</option>${meterOptionsHtml(billFilterMeter, false)}</select></div>
+        <div class="select-wrap"><select id="bill-f-year" aria-label="กรองปี"><option value="all">ทุกปี</option>${years.map(y => `<option value="${y}" ${y === billFilterYear ? 'selected' : ''}>ปี ${+y + 543}</option>`).join('')}</select></div>
+        <div class="select-wrap"><select id="bill-f-tag" aria-label="กรองแท็ก"><option value="">ทุกแท็ก</option><option value="normal" ${billFilterTag === 'normal' ? 'selected' : ''}>ปกติ</option>${E.BILL_TAGS.filter(t => t.id).map(t => `<option value="${t.id}" ${t.id === billFilterTag ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select></div>
+        <input id="bill-search" type="search" placeholder="ค้นหาเดือน อาคาร หรือหมายเหตุ" aria-label="ค้นหาบิล" value="${esc(billSearch)}">
+      </div>
+      <span class="muted small" id="bill-count-label">พบ ${rows.length} รายการ</span>
+    </div>
+    <section class="card">
+      <div id="bill-table-container">${renderFullBillTable(rows)}</div>
+      <div class="table-bottom">
+        <span>หน่วยไฟต่อวัน = หน่วยไฟ (kWh) ÷ จำนวนวันรอบบิล · บาท/kWh = ยอดเงินตามบิล ÷ kWh (ไม่ใช่อัตรา กฟภ. ทางการ)</span>
+        <span>${btn('ดาวน์โหลดแบบฟอร์ม CSV', 'template-csv', 'download', 'small')}</span>
+      </div>
+    </section>`;
+}
+
+function pageAnalysis(){
+  const mList = meters();
+  const bList = bills();
+  if(analysisScope !== '__all__' && !meterById(analysisScope)) analysisScope = '__all__';
+  const years = getAllYears();
+  if(analysisYear !== 'all' && !years.includes(analysisYear)) analysisYear = 'all';
+
+  const fullSeries = E.aggregateByMonth(bList, mList, analysisScope);
+  const series = analysisYear === 'all' ? fullSeries : fullSeries.filter(r => r.month.startsWith(analysisYear));
+  const totalKwh = E.sum(series, 'kwh');
+  const totalAmt = E.sum(series, 'amount');
+  const totalDays = series.reduce((s, r) => s + r.avgDays, 0);
+  const avgDaily = totalDays > 0 ? totalKwh / totalDays : 0;
+  const peak = [...series].sort((a, b) => b.daily - a.daily)[0];
+  const latestAllMonth = getAllMonths().at(-1) || '';
+
+  const chartPts = series.map(r => ({
+    xTop: shortNames[+r.month.slice(5) - 1],
+    xBot: String(+r.month.slice(0, 4) + 543),
+    tipTitle: monthLabel(r.month) + (r.billCount < r.totalCountedMeters && analysisScope === '__all__' ? ` (${r.billCount}/${r.totalCountedMeters} มิเตอร์)` : ''),
+    value: analysisMetric === 'amount' ? r.amount : analysisMetric === 'daily' ? r.daily : r.kwh,
+    tag: r.tags[0] || '',
+    extraTip: analysisMetric === 'amount' ? `${fmt(r.kwh, 1)} kWh · ${fmt(r.daily, 1)} kWh/วัน` : `ค่าไฟ ${fmt(r.amount)} บาท`
+  }));
+
+  // YoY comparison chart (needs >= 2 years)
+  let yoyHtml = '';
+  if(years.length >= 2){
+    const currY = analysisYear !== 'all' ? analysisYear : years[0];
+    const prevY = String(Number(currY) - 1);
+    const currMap = new Map(fullSeries.filter(r => r.month.startsWith(currY)).map(r => [Number(r.month.slice(5, 7)), r]));
+    const prevMap = new Map(fullSeries.filter(r => r.month.startsWith(prevY)).map(r => [Number(r.month.slice(5, 7)), r]));
+    if(prevMap.size > 0){
+      const yoyPts = monthNames.map((_, idx) => {
+        const mn = idx + 1;
+        const c = currMap.get(mn), p = prevMap.get(mn);
+        const valOf = row => row ? (analysisMetric === 'amount' ? row.amount : analysisMetric === 'daily' ? row.daily : row.kwh) : null;
+        return {
+          xTop: shortNames[idx],
+          xBot: '',
+          tipTitle: monthNames[idx],
+          curr: valOf(c),
+          prev: valOf(p)
+        };
+      });
+      yoyHtml = `<section class="card spaced">
+        <div class="card-header">
+          <div><h2>เปรียบเทียบปีต่อปี (YoY) · พ.ศ. ${+currY + 543} เทียบ พ.ศ. ${+prevY + 543}</h2><p>${esc(scopeLabel(analysisScope))} · เห็นผลของฤดูกาลและมาตรการประหยัดไฟชัดเจน</p></div>
+          <div class="legend"><span><i class="swatch"></i>ปี ${+currY + 543}</span><span><i class="swatch gray"></i>ปี ${+prevY + 543}</span></div>
+        </div>
+        ${renderLineChart('an-yoy', yoyPts, {
+          unit: analysisMetric === 'amount' ? 'บาท' : analysisMetric === 'daily' ? 'kWh/วัน' : 'kWh',
+          ariaLabel:'กราฟเปรียบเทียบปีต่อปี',
+          series: [
+            { key:'curr', label:'ปี ' + (+currY + 543), color:'#074b57', width:2.6, fill:false, dots:true },
+            { key:'prev', label:'ปี ' + (+prevY + 543), color:'#8b9d97', width:2.1, dash:'6 4', fill:false, dots:true }
+          ]
+        })}
+      </section>`;
+    }
+  }
+
+  // Month-by-Month Matched Comparison table
+  const compRows = [...series].reverse().map(r => {
+    const cmp = E.matchedComparison(bList, mList, r.month, analysisScope);
+    let pctHtml = '<span class="neutral">—</span>';
+    let statusTag = '<span class="tag gray">ยังเทียบไม่ได้</span>';
+    if(cmp.comparable){
+      if(cmp.dailyPct === null){
+        pctHtml = '<span class="neutral">ฐาน 0</span>';
+        statusTag = '<span class="tag gray">เดือนก่อนใช้ 0</span>';
+      } else {
+        const cls = cmp.dailyPct > 0 ? 'negative' : cmp.dailyPct < 0 ? 'positive' : 'neutral';
+        pctHtml = `<span class="${cls}">${cmp.dailyPct > 0 ? '+' : ''}${fmt(cmp.dailyPct, 1)}%</span>`;
+        statusTag = cmp.dailyPct > state.settings.threshold
+          ? '<span class="tag amber">ควรตรวจสอบ</span>'
+          : cmp.isPartial
+            ? `<span class="tag blue">ครบ ${cmp.matchedCount} มิเตอร์</span>`
+            : '<span class="tag gray">ปกติ</span>';
+      }
+    } else if(cmp.reason === 'no-prev'){
+      statusTag = '<span class="tag gray">ไม่มีเดือนก่อนติดกัน</span>';
+    }
+    return `<tr>
+      <td><strong>${monthLabel(r.month, true)}</strong>${analysisScope === '__all__' && r.billCount < r.totalCountedMeters ? ` <span class="tag amber">${r.billCount}/${r.totalCountedMeters}</span>` : ''}</td>
+      <td class="num">${fmt(r.kwh, 1)}</td>
+      <td class="num">${fmt(r.daily, 2)}</td>
+      <td class="num">${pctHtml}</td>
+      <td class="num">${r.activity}</td>
+      <td>${r.tags.length ? r.tags.map(t => `<span class="tag ${tagColor(t)}" style="margin-right:3px">${esc(tagLabel(t))}</span>`).join('') : ''}${statusTag}</td>
+    </tr>`;
+  }).join('');
+
+  return heading('วิเคราะห์แนวโน้มพลังงาน', 'แยกปริมาณพลังงานออกจากยอดเงิน ปรับฐานเป็น kWh/วัน และเทียบปีต่อปี (YoY)') +
+    `<div class="toolbar">
+      <div class="left">
+        <div class="select-wrap"><select id="an-scope" aria-label="เลือกขอบเขตมิเตอร์">${meterOptionsHtml(analysisScope, true)}</select></div>
+        <div class="select-wrap"><select id="an-year" aria-label="เลือกปี"><option value="all">ทุกปี</option>${years.map(y => `<option value="${y}" ${y === analysisYear ? 'selected' : ''}>ปี พ.ศ. ${+y + 543}</option>`).join('')}</select></div>
+      </div>
+      <span class="tag ${mode === 'demo' ? 'amber' : 'gray'}">${series.length} เดือนที่มีข้อมูล</span>
+    </div>
+    <div class="stats-grid">
+      ${stat('เฉลี่ยต่อวันทั้งช่วง', series.length ? fmt(avgDaily, 2) : '—', 'kWh/วัน', 'รวมค่าเฉลี่ยต่อวันของมิเตอร์', 'bolt', true)}
+      ${stat('ค่าไฟเฉลี่ยต่อหน่วย', totalKwh > 0 ? fmt(totalAmt / totalKwh, 2) : '—', 'บาท/kWh', 'ยอดเงินรวม ÷ หน่วยไฟรวม', 'wallet')}
+      ${stat('วันกิจกรรมสูงสุด/รวม', series.length ? fmt(E.sum(series, 'activity')) : '—', 'วัน', 'บริบทที่บันทึกประกอบการวิเคราะห์', 'calendar')}
+      ${stat('เดือนใช้ต่อวันสูงสุด', peak ? fmt(peak.daily, 1) : '—', 'kWh/วัน', peak ? monthLabel(peak.month, true) : '—', 'chart')}
+    </div>
+    <section class="card spaced">
+      <div class="card-header">
+        <div><h2>แนวโน้มรายเดือน · ${esc(scopeLabel(analysisScope))}</h2><p>จุดสีด้านบนแสดงเดือนที่มีแท็กเหตุการณ์ (เขียว=ประหยัดไฟ, ทอง=งานบุญ, แดง=ผิดปกติ)</p></div>
+        <div class="seg no-print">
+          ${[['kwh','หน่วยไฟ (kWh)'],['amount','ค่าไฟ (บาท)'],['daily','kWh/วัน']].map(([k, t]) => `<button data-an-metric="${k}" class="${analysisMetric === k ? 'active' : ''}" aria-pressed="${analysisMetric === k}">${t}</button>`).join('')}
+        </div>
+      </div>
+      ${renderLineChart('an-main', chartPts, {
+        unit: analysisMetric === 'amount' ? 'บาท' : analysisMetric === 'daily' ? 'kWh/วัน' : 'kWh',
+        ariaLabel:'กราฟแนวโน้มรายเดือน'
+      })}
+    </section>
+    ${yoyHtml}
+    <div class="grid-main">
+      <section class="card">
+        <div class="card-header"><div><h2>เปรียบเทียบรายเดือน (เทียบฐาน kWh/วัน)</h2><p>แจ้งเตือนเมื่อเพิ่มเกิน ${fmt(state.settings.threshold)}% จากเดือนก่อนที่ต่อเนื่อง · เทียบเฉพาะมิเตอร์ที่ข้อมูลครบทั้ง 2 เดือน</p></div></div>
+        ${series.length ? `<div class="table-scroll"><table><thead><tr><th>เดือน</th><th class="num">kWh</th><th class="num">kWh/วัน</th><th class="num">MoM</th><th class="num">กิจกรรม</th><th>แท็ก / สถานะ</th></tr></thead><tbody>${compRows}</tbody></table></div>` : '<div class="empty-chart">ยังไม่มีข้อมูล</div>'}
+      </section>
+      <section class="card">
+        <div class="card-header"><div><h2>จัดอันดับจุดใช้ไฟ</h2><p>ข้อมูลเดือนล่าสุดที่มีบิล: <strong>${latestAllMonth ? monthLabel(latestAllMonth) : '—'}</strong></p></div></div>
+        <div class="card-body">${latestAllMonth ? renderBuildingBars(latestAllMonth, true) : '<div class="empty-chart">ยังไม่มีข้อมูล</div>'}</div>
+      </section>
+    </div>
+    <div class="banner info">${icon('info')}<span class="banner-body">วันกิจกรรมเป็นบริบทประกอบการวิเคราะห์ ความสัมพันธ์ในข้อมูลยังไม่ยืนยันว่าเป็นสาเหตุโดยตรง และควรพิจารณาฤดูกาล (โดยเฉพาะช่วงเดือนมีนาคม–พฤษภาคม) ร่วมด้วย</span></div>`;
+}
+
+function pageForecast(){
+  const mList = meters();
+  const bList = bills();
+  if(forecastScope !== '__all__' && !meterById(forecastScope)) forecastScope = '__all__';
+  const rows = E.aggregateByMonth(bList, mList, forecastScope);
+  const latest = rows.at(-1);
+  const next = latest ? E.nextMonth(latest.month) : E.nextMonth(currentMonth());
+  const ready = rows.length >= 18 && E.contiguous(rows);
+  const partialCount = rows.filter(r => r.totalCountedMeters && r.billCount < r.totalCountedMeters).length;
+
+  return heading('คาดการณ์เดือนถัดไป', 'เปรียบเทียบ 3 แบบจำลองในเบราว์เซอร์ (ไม่ส่งข้อมูลออกนอกเครื่อง) พร้อมกราฟตรวจย้อนหลัง 6 เดือน') +
+    `<div class="toolbar">
+      <div class="left">
+        <div class="select-wrap"><select id="fc-scope" aria-label="เลือกมิเตอร์สำหรับคาดการณ์">${meterOptionsHtml(forecastScope, true)}</select></div>
+        <span class="muted small">${rows.length} เดือนที่มีข้อมูล</span>
+      </div>
+      <span class="tag ${ready ? '' : 'amber'}">${ready ? 'พร้อมคำนวณ' : 'ต้องมี 18+ เดือนต่อเนื่อง'}</span>
+    </div>` +
+    (ready && forecastScope === '__all__' && partialCount > 0
+      ? `<div class="banner warning">${icon('warn')}<span class="banner-body">พบ <strong>${partialCount} เดือน</strong> ที่บันทึกมิเตอร์หลักยังไม่ครบทุกจุด อาจทำให้ผลคาดการณ์รวมทั้งวัดคลาดเคลื่อน แนะนำเลือกคาดการณ์รายมิเตอร์หรือเติมบิลที่ขาดให้ครบ</span></div>` : '') +
+    (!ready
+      ? `<div class="banner warning">${icon('info')}<span class="banner-body">${rows.length < 18 ? `มีข้อมูล ${rows.length} เดือน ต้องมีอย่างน้อย 18 เดือนต่อเนื่องสำหรับขอบเขต "${esc(scopeLabel(forecastScope))}"` : 'พบเดือนขาดช่วง กรุณาเติมเดือนที่ขาดให้ต่อเนื่องก่อนคาดการณ์'}</span></div>` : '') +
+    `<div class="two-col">
+      <section class="card card-pad">
+        <h2>สมมติฐานเดือนถัดไป · ${monthLabel(next)}</h2>
+        <p class="muted small" style="margin:4px 0 16px">ขอบเขต: ${esc(scopeLabel(forecastScope))}</p>
+        <form id="forecast-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="fc-days">จำนวนวันรอบบิลถัดไป</label>
+              <input id="fc-days" name="days" type="number" min="1" max="62" step="1" value="${E.daysInMonth(next)}" required>
+              <span class="hint">ค่าตั้งต้นตามปฏิทินเดือน ${monthLabel(next, true)}</span>
+            </div>
+            <div class="field">
+              <label for="fc-activity">วันที่คาดว่าจะมีกิจกรรม</label>
+              <input id="fc-activity" name="activity" type="number" min="0" max="${E.daysInMonth(next)}" step="1" value="${latest ? latest.activity : 0}" required>
+              <span class="hint">ไม่เกินจำนวนวันรอบบิล</span>
+            </div>
+          </div>
+          <p class="form-error" id="fc-error" role="alert"></p>
+          <div class="form-actions"><button class="btn primary" ${ready ? '' : 'disabled'}>${icon('spark', 'sm')}คำนวณและเปรียบเทียบ 3 แบบจำลอง</button></div>
+        </form>
+        <div class="help-block" style="margin-top:16px">
+          <strong>3 แบบจำลองที่นำมาแข่งกัน (Backtest 6 เดือน)</strong><br>
+          1. <strong>วิธีพื้นฐาน:</strong> kWh/วัน เดือนล่าสุด × วันรอบบิลถัดไป<br>
+          2. <strong>ถดถอยเชิงเส้น (OLS):</strong> ลำดับเดือน + สัดส่วนวันกิจกรรม<br>
+          3. <strong>ถดถอยปรับฤดูกาล (Seasonal OLS):</strong> เพิ่มคลื่นไซน์/โคไซน์ 12 เดือน (รับมือหน้าร้อน เม.ย.–พ.ค. ของไทย)
+        </div>
+      </section>
+      <div id="fc-result" class="result-panel">
+        <span class="tag">คาดการณ์ด้วยข้อมูลในระบบ</span>
+        <div class="result-big">— <span style="font-size:1rem;letter-spacing:0">kWh</span></div>
+        <p class="muted small">${ready ? 'ระบุจำนวนวันและวันกิจกรรม แล้วกดคำนวณ' : 'ลองสลับเป็นโหมด "ทดลองระบบ" เพื่อทดสอบการทำงานกับข้อมูล 24 เดือน'}</p>
+        <div class="result-sep"></div>
+        <p class="small">ระบบเลือกแบบจำลองที่ค่าความคลาดเคลื่อนเฉลี่ย (MAE) ในการตรวจย้อนหลัง 6 เดือนต่ำที่สุดมาแนะนำให้</p>
+      </div>
+    </div>
+    <section id="fc-detail" class="card card-pad">
+      <h2>ผลตรวจย้อนหลัง 6 เดือนและกราฟเปรียบเทียบ</h2>
+      <p class="muted small" style="margin-top:6px">หลังกดคำนวณ ระบบจะแสดงกราฟค่าจริงเทียบค่าคาดการณ์ของทั้ง 3 แบบจำลอง และจุดคาดการณ์เดือนถัดไป</p>
+    </section>`;
+}
+
+function runForecast(form){
+  const days = Number(form.days.value);
+  const activity = Number(form.activity.value);
+  try{
+    const rows = E.aggregateByMonth(bills(), meters(), forecastScope);
+    const f = E.forecastSeries(rows, days, activity);
+    lastForecast = f;
+    $('#fc-error').textContent = '';
+    $('#fc-result').innerHTML = `
+      <span class="tag">แนะนำ: ${esc(f.best.label)} · MAE ต่ำสุด</span>
+      <p class="result-label" style="margin-top:10px">${monthLabel(f.month)} · ${esc(scopeLabel(forecastScope))}</p>
+      <div class="result-big">${fmt(f.best.value, 1)} <span style="font-size:1rem;letter-spacing:0">kWh</span></div>
+      <p class="muted small">เฉลี่ย ${fmt(f.best.value / days, 2)} kWh/วัน · ประมาณค่าไฟ ${fmt(f.best.value * state.settings.rate)} บาท*</p>
+      <div class="result-sep"></div>
+      <div class="result-pair"><span>ถดถอยปรับฤดูกาล (Seasonal)</span><strong>${f.values.seasonal !== null ? fmt(f.values.seasonal, 1) + ' kWh' : 'คำนวณไม่ได้'}</strong></div>
+      <div class="result-pair"><span>ถดถอยเชิงเส้น (Linear OLS)</span><strong>${fmt(f.values.linear, 1)} kWh</strong></div>
+      <div class="result-pair"><span>วิธีพื้นฐาน (Baseline)</span><strong>${fmt(f.values.baseline, 1)} kWh</strong></div>
+      <p class="muted small" style="margin-top:10px">* คำนวณจากสมมติฐาน ${fmt(state.settings.rate, 2)} บาท/kWh · ไม่มีช่วงความเชื่อมั่นและไม่ใช่ AI ภายนอก</p>`;
+
+    // Build SVG comparison chart: last 12 historical months + next month forecast
+    const btMap = new Map(f.backtests.map(b => [b.month, b]));
+    const chartPts = f.history.map(h => {
+      const bt = btMap.get(h.month);
+      return {
+        xTop: shortNames[+h.month.slice(5) - 1],
+        xBot: String(+h.month.slice(0, 4) + 543),
+        tipTitle: monthLabel(h.month),
+        actual: h.actual,
+        linear: bt ? bt.linear : null,
+        seasonal: bt ? bt.seasonal : null,
+        baseline: bt ? bt.baseline : null
+      };
+    });
+    chartPts.push({
+      xTop: shortNames[+f.month.slice(5) - 1],
+      xBot: String(+f.month.slice(0, 4) + 543) + '*',
+      tipTitle: 'คาดการณ์ ' + monthLabel(f.month),
+      actual: null,
+      linear: f.values.linear,
+      seasonal: f.values.seasonal,
+      baseline: f.values.baseline,
+      highlight: true,
+      highlightKey: f.best.key
+    });
+
+    const fcSeries = [
+      { key:'actual', label:'ค่าจริง', color:'#074b57', width:2.8, fill:true, dots:true },
+      { key:'linear', label:'OLS เชิงเส้น', color:'#c49022', width:2.1, dash:'6 4', fill:false, dots:true }
+    ];
+    if(f.seasonalAvailable){
+      fcSeries.push({ key:'seasonal', label:'OLS ปรับฤดูกาล', color:'#167156', width:2.3, dash:'3 3', fill:false, dots:true });
+    }
+    fcSeries.push({ key:'baseline', label:'วิธีพื้นฐาน', color:'#8b9d97', width:1.8, dash:'2 4', fill:false, dots:false });
+
+    $('#fc-detail').innerHTML = `
+      <div class="card-header" style="padding:0 0 14px">
+        <div><h2>ผลตรวจย้อนหลัง 6 เดือน (ค่าจริง vs 3 แบบจำลอง)</h2><p>MAE ยิ่งต่ำยิ่งคลาดเคลื่อนน้อย · ฝึกจากเฉพาะข้อมูลก่อนหน้าแต่ละเดือน</p></div>
+        <div class="legend">
+          <span><i class="swatch"></i>ค่าจริง</span>
+          ${f.seasonalAvailable ? '<span><i class="swatch green"></i>OLS ปรับฤดูกาล</span>' : ''}
+          <span><i class="swatch gold"></i>OLS เชิงเส้น</span>
+          <span><i class="swatch gray"></i>วิธีพื้นฐาน</span>
+        </div>
+      </div>
+      <div class="three-col">
+        ${[
+          ['baseline', 'วิธีพื้นฐาน', f.maes.baseline],
+          ['linear', 'ถดถอยเชิงเส้น (OLS)', f.maes.linear],
+          ['seasonal', 'ถดถอยปรับฤดูกาล', f.maes.seasonal]
+        ].map(([k, lbl, mae]) => `
+          <div class="meter-box ${f.best.key === k ? 'best' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <span class="small muted">${lbl}</span>
+              ${f.best.key === k ? '<span class="tag">แม่นสุด</span>' : ''}
+            </div>
+            <div style="font-size:1.65rem;font-weight:700;font-family:Arial,sans-serif;margin-top:6px">${mae !== null ? fmt(mae, 1) : '—'} <span class="small muted" style="font-weight:400">kWh</span></div>
+          </div>`).join('')}
+      </div>
+      ${renderLineChart('fc-chart', chartPts, { unit:'kWh', series:fcSeries, ariaLabel:'กราฟเปรียบเทียบค่าจริงกับแบบจำลองคาดการณ์' })}
+      <div class="table-scroll" style="margin-top:16px"><table>
+        <thead><tr><th>เดือนตรวจย้อนหลัง</th><th class="num">ค่าจริง</th><th class="num">OLS ปรับฤดูกาล</th><th class="num">OLS เชิงเส้น</th><th class="num">วิธีพื้นฐาน</th></tr></thead>
+        <tbody>${f.backtests.map(r => `<tr>
+          <td><strong>${monthLabel(r.month, true)}</strong></td>
+          <td class="num">${fmt(r.actual, 1)}</td>
+          <td class="num">${r.seasonal !== null ? fmt(r.seasonal, 1) : '—'}</td>
+          <td class="num">${fmt(r.linear, 1)}</td>
+          <td class="num">${fmt(r.baseline, 1)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+      <p class="help-block" style="margin-top:12px">${!f.activityUsed ? 'หมายเหตุ: วันกิจกรรมมีค่าน้อยหรือคงที่จนแยกจากแนวโน้มเวลาไม่ได้ ระบบจึงคำนวณจากแนวโน้มเวลาเป็นหลัก · ' : ''}จุดเดือนสุดท้าย (*) คือค่าคาดการณ์ล่วงหน้า 1 เดือน · ผลตรวจย้อนหลังใช้วันกิจกรรมจริงของเดือนทดสอบ จึงอาจแม่นยำกว่าการคาดเดาวันกิจกรรมล่วงหน้า</p>`;
+    bindChartTooltips();
+  }catch(err){
+    $('#fc-error').textContent = err.message;
+  }
+}
+
+function pageSimulator(){
+  const saved = ds().measures || [];
+  const totalKwh = E.sum(saved, 'kwh');
+  const totalMoney = E.sum(saved, 'money');
+  const totalCost = E.sum(saved, 'cost');
+  const totalPayback = totalMoney > 0 ? totalCost / totalMoney : null;
+
+  return heading('จำลองและเทียบมาตรการประหยัดไฟ', 'คำนวณผลประหยัดและบันทึกหลายทางเลือกไว้เปรียบเทียบกันก่อนตัดสินใจลงทุน') +
+    `<div class="two-col">
+      <section class="card card-pad">
+        <h2 style="margin-bottom:10px">กรอกข้อมูลมาตรการ</h2>
+        <div class="preset-row">${SIM_PRESETS.map((p, i) => `<button type="button" class="btn small soft" data-preset="${i}">${esc(p.label)}</button>`).join('')}</div>
+        <form id="sim-form">
+          <div class="form-grid">
+            <div class="field full"><label for="sim-name">ชื่อมาตรการ</label><input id="sim-name" name="name" maxlength="120" value="${esc(simFormDraft.name)}" required></div>
+            <div class="field full"><label for="sim-meter">จุดติดตั้ง / มิเตอร์ที่เกี่ยวข้อง (ไม่บังคับ)</label><div class="select-wrap"><select id="sim-meter" name="meterId"><option value="">ทั้งวัด / ไม่ระบุ</option>${meterOptionsHtml(simFormDraft.meterId, false)}</select></div></div>
+            <div class="field"><label for="sim-oldW">กำลังไฟเดิม (วัตต์/เครื่อง)</label><input id="sim-oldW" name="oldW" type="number" min="0" max="100000" step="0.1" value="${simFormDraft.oldW}" required></div>
+            <div class="field"><label for="sim-newW">กำลังไฟใหม่ (วัตต์/เครื่อง)</label><input id="sim-newW" name="newW" type="number" min="0" max="100000" step="0.1" value="${simFormDraft.newW}" required></div>
+            <div class="field"><label for="sim-count">จำนวนอุปกรณ์ (เครื่อง/หลอด)</label><input id="sim-count" name="count" type="number" min="1" max="100000" step="1" value="${simFormDraft.count}" required></div>
+            <div class="field"><label for="sim-hours">ชั่วโมงใช้งานต่อวัน</label><input id="sim-hours" name="hours" type="number" min="0" max="24" step="0.1" value="${simFormDraft.hours}" required></div>
+            <div class="field"><label for="sim-days">วันใช้งานต่อเดือน</label><input id="sim-days" name="days" type="number" min="1" max="31" step="1" value="${simFormDraft.days}" required></div>
+            <div class="field"><label for="sim-rate">อัตราค่าไฟสมมติ (บาท/kWh)</label><input id="sim-rate" name="rate" type="number" min="0" max="1000" step="0.01" value="${simFormDraft.rate}" required></div>
+            <div class="field full"><label for="sim-cost">เงินลงทุนรวม (บาท)</label><input id="sim-cost" name="cost" type="number" min="0" max="1000000000" step="0.01" value="${simFormDraft.cost}" required></div>
+          </div>
+          <p class="form-error" id="sim-error" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn">${icon('bolt', 'sm')}คำนวณ</button>
+            <button type="button" class="btn primary" id="sim-save">${icon('save', 'sm')}บันทึกเทียบทางเลือก</button>
+          </div>
+        </form>
+      </section>
+      <div>
+        <section id="sim-result" class="result-panel spaced"></section>
+        <section class="card card-pad">
+          <div class="insight-head" style="margin-bottom:8px">${icon('info')}<h3>สูตรและข้อควรระวัง</h3></div>
+          <p class="help-block">kWh ที่ลดได้ต่อเดือน = (วัตต์เดิม − วัตต์ใหม่) × จำนวน × ชม./วัน × วัน/เดือน ÷ 1,000<br>ผลนี้เป็นการจำลองตามสมมติฐาน ยังไม่ใช่ผลประหยัดที่วัดได้จริง หลังดำเนินการจริงควรติดแท็ก <strong>“เริ่มมาตรการประหยัดไฟ”</strong> บนบิลเดือนนั้นเพื่อติดตามผลเทียบเดือนก่อนหน้า</p>
+        </section>
+      </div>
+    </div>
+    <section class="card">
+      <div class="card-header"><div><h2>ตารางเปรียบเทียบมาตรการที่บันทึกไว้ (${saved.length})</h2><p>ช่วยจัดลำดับความคุ้มค่าและวางแผนงบลงทุนทั้งวัด</p></div></div>
+      ${saved.length ? `<div class="table-scroll"><table>
+        <thead><tr><th>มาตรการ</th><th>มิเตอร์</th><th class="num">ประหยัด/เดือน</th><th class="num">บาท/เดือน</th><th class="num">บาท/ปี</th><th class="num">ลงทุน (บาท)</th><th class="num">คืนทุน (เดือน)</th><th class="num no-print">จัดการ</th></tr></thead>
+        <tbody>${saved.map(ms => `<tr>
+          <td><strong>${esc(ms.name)}</strong><div class="small muted">${ms.oldW}→${ms.newW}W × ${ms.count} · ${ms.hours} ชม./วัน</div></td>
+          <td class="nowrap">${ms.meterId ? esc(meterLabel(ms.meterId)) : 'ทั้งวัด'}</td>
+          <td class="num">${fmt(ms.kwh, 1)} kWh</td>
+          <td class="num positive">${fmt(ms.money, 0)}</td>
+          <td class="num">${fmt(ms.money * 12, 0)}</td>
+          <td class="num">${fmt(ms.cost, 0)}</td>
+          <td class="num">${ms.payback === null ? '—' : fmt(ms.payback, 1)}</td>
+          <td class="no-print"><div class="table-actions"><button type="button" class="btn icon-only small" data-del-measure="${esc(ms.id)}" aria-label="ลบมาตรการ ${esc(ms.name)}">${icon('trash', 'sm')}</button></div></td>
+        </tr>`).join('')}</tbody>
+        <tfoot><tr>
+          <td colspan="2">รวมทุกมาตรการ (${saved.length})</td>
+          <td class="num">${fmt(totalKwh, 1)} kWh</td>
+          <td class="num">${fmt(totalMoney, 0)}</td>
+          <td class="num">${fmt(totalMoney * 12, 0)}</td>
+          <td class="num">${fmt(totalCost, 0)}</td>
+          <td class="num">${totalPayback === null ? '—' : fmt(totalPayback, 1)}</td>
+          <td class="no-print"></td>
+        </tr></tfoot>
+      </table></div>` : '<div class="empty-chart">ยังไม่มีมาตรการที่บันทึกไว้ · ลองกด “บันทึกเทียบทางเลือก” ด้านบน</div>'}
+    </section>`;
+}
+
+function readSimForm(form){
+  return {
+    name: form.name.value.trim(),
+    meterId: form.meterId.value,
+    oldW: Number(form.oldW.value),
+    newW: Number(form.newW.value),
+    count: Number(form.count.value),
+    hours: Number(form.hours.value),
+    days: Number(form.days.value),
+    rate: Number(form.rate.value),
+    cost: Number(form.cost.value)
+  };
+}
+
+function runSimulation(form){
+  if(!form) return;
+  try{
+    const x = readSimForm(form);
+    simFormDraft = {...x};
+    const r = E.simulateMeasure(x);
+    $('#sim-error').textContent = '';
+    $('#sim-result').innerHTML = `
+      <span class="tag">${esc(x.name || 'ผลจำลอง')}</span>
+      <p class="result-label" style="margin-top:14px">พลังงานที่คาดว่าจะลดได้ต่อเดือน</p>
+      <div class="result-big">${fmt(r.kwh, 2)} <span style="font-size:1rem;letter-spacing:0">kWh</span></div>
+      <div class="result-sep"></div>
+      <div class="result-pair"><span>ประหยัดค่าไฟต่อเดือน</span><strong>${fmt(r.money, 2)} บาท</strong></div>
+      <div class="result-pair"><span>ประหยัดต่อปี (12 เดือน)</span><strong>${fmt(r.yearlyMoney, 0)} บาท</strong></div>
+      <div class="result-pair"><span>เงินลงทุนรวม</span><strong>${fmt(x.cost, 0)} บาท</strong></div>
+      <div class="result-pair"><span>ระยะคืนทุนอย่างง่าย</span><strong>${r.payback === null ? 'คำนวณไม่ได้' : fmt(r.payback, 1) + ' เดือน'}</strong></div>`;
+  }catch(e){
+    $('#sim-error').textContent = e.message;
+  }
+}
+
+function getReportRows(){
+  const counted = E.countedMeterIds(meters());
+  return bills().filter(b => {
+    if(reportScope === '__all__' ? !counted.has(b.meterId) : b.meterId !== reportScope) return false;
+    if(reportFrom && b.month < reportFrom) return false;
+    if(reportTo && b.month > reportTo) return false;
+    return true;
+  });
+}
+
+function pageReports(){
+  if(reportScope !== '__all__' && !meterById(reportScope)) reportScope = '__all__';
+  const badRange = reportFrom && reportTo && reportFrom > reportTo;
+  const rows = badRange ? [] : getReportRows();
+  const totalAmt = E.sum(rows, 'amount');
+  const totalKwh = E.sum(rows, 'kwh');
+  const series = E.aggregateByMonth(rows, meters(), reportScope);
+  const latestInReport = series.at(-1)?.month || '';
+  const chartPts = series.map(r => ({
+    xTop: shortNames[+r.month.slice(5) - 1],
+    xBot: String(+r.month.slice(0, 4) + 543),
+    tipTitle: monthLabel(r.month),
+    value: r.kwh
+  }));
+  const printDate = new Date().toLocaleDateString('th-TH', {timeZone:'Asia/Bangkok', day:'numeric', month:'long', year:'numeric'});
+
+  return heading('รายงานและส่งออก', 'ตัวกรองอัปเดตทันทีก่อนส่งออก CSV หรือพิมพ์ PDF (พร้อมกราฟในหน้าพิมพ์)',
+    btn('ส่งออก CSV', 'export-csv', 'download') + btn('พิมพ์ / บันทึก PDF', 'print', 'print', 'primary')) +
+    `<div class="card card-pad no-print spaced">
+      <div class="form-grid cols-3">
+        <div class="field"><label for="rp-scope">ขอบเขตมิเตอร์</label><div class="select-wrap"><select id="rp-scope">${meterOptionsHtml(reportScope, true)}</select></div></div>
+        <div class="field"><label>ตั้งแต่เดือน (พ.ศ.)</label>${thaiMonthPicker('rp-from', 'from', reportFrom, {allowEmpty:true})}</div>
+        <div class="field"><label>ถึงเดือน (พ.ศ.)</label>${thaiMonthPicker('rp-to', 'to', reportTo, {allowEmpty:true})}</div>
+      </div>
+      ${badRange ? '<p class="form-error" role="alert">เดือนเริ่มต้นต้องไม่เกินเดือนสิ้นสุด</p>' : ''}
+    </div>
+    <div class="spaced">
+      <h2>รายงานค่าไฟฟ้า ${esc(state.settings.templeName)} (${esc(state.settings.province)})</h2>
+      <div class="report-meta">
+        <span>ขอบเขต: <strong>${esc(scopeLabel(reportScope))}</strong></span>
+        <span>ช่วงข้อมูล: <strong>${rows.length ? monthLabel(rows[0].month) + ' – ' + monthLabel(rows.at(-1).month) : '—'}</strong></span>
+        <span>ผู้รับผิดชอบ: <strong>${esc(state.settings.owner) || 'ยังไม่ระบุ'}</strong></span>
+        <span>ชุดข้อมูล: <strong>${mode === 'real' ? 'ข้อมูลจริง' : 'ข้อมูลจำลอง'}</strong></span>
+        <span class="print-only">วันที่พิมพ์: ${esc(printDate)}</span>
+      </div>
+    </div>
+    <div class="stats-grid">
+      ${stat('ยอดค่าไฟรวม', rows.length ? fmt(totalAmt) : '—', 'บาท', `${rows.length} รายการบิล`, 'wallet', true)}
+      ${stat('พลังงานรวม', rows.length ? fmt(totalKwh, 1) : '—', 'kWh', totalKwh > 0 ? `เฉลี่ย ${fmt(totalAmt / totalKwh, 2)} บาท/kWh` : '—', 'bolt')}
+      ${stat('จำนวนเดือนที่มีข้อมูล', fmt(series.length), 'เดือน', 'ตามช่วงที่เลือก', 'calendar')}
+      ${stat('ค่าไฟเฉลี่ยต่อเดือน', series.length ? fmt(totalAmt / series.length) : '—', 'บาท', 'คำนวณจากช่วงรายงาน', 'bill')}
+    </div>
+    ${series.length ? `<div class="two-col spaced">
+      <section class="card">
+        <div class="card-header"><div><h3>กราฟแนวโน้มพลังงาน (kWh)</h3><p>${esc(scopeLabel(reportScope))}</p></div></div>
+        ${renderLineChart('rp-chart', chartPts, { unit:'kWh', ariaLabel:'กราฟรายงานพลังงาน' })}
+      </section>
+      <section class="card">
+        <div class="card-header"><div><h3>สัดส่วนอาคาร · ${monthLabel(latestInReport, true)}</h3><p>เดือนล่าสุดในช่วงรายงาน</p></div></div>
+        <div class="card-body">${renderBuildingBars(latestInReport, reportScope === '__all__')}</div>
+      </section>
+    </div>` : ''}
+    <section class="card">
+      <div class="card-header"><div><h3>รายละเอียดบิลในช่วงรายงาน</h3><p>${rows.length} รายการ</p></div></div>
+      ${rows.length ? renderFullBillTable(rows, { readOnly:true, showMeter: reportScope === '__all__' }) : '<div class="empty-chart">ไม่มีข้อมูลบิลในช่วงเดือนที่เลือก</div>'}
+    </section>
+    <p class="storage-notice no-print">CSV ส่งออกตามช่วงและขอบเขตในรายงาน (มี UTF-8 BOM และป้องกัน Formula Injection) · หากต้องการย้ายเครื่องให้ดาวน์โหลดไฟล์สำรอง JSON ในหน้าตั้งค่า</p>`;
+}
+
+function pageGuide(){
+  return heading('ขั้นตอนการใช้งาน', 'คู่มือฉบับย่อสำหรับเจ้าหน้าที่วัดและผู้ดูแลข้อมูลพลังงานรุ่น 3') +
+    `<div class="two-col">
+      <section class="card card-pad">
+        <div class="insight-head">${icon('report')}<h2>สิ่งที่ต้องเตรียมก่อนเริ่มบันทึก</h2></div>
+        <ul class="check-list">
+          <li>รายชื่ออาคารและรหัสมิเตอร์ (เช่น M-01 อุโบสถ, M-02 ศาลาการเปรียญ)</li>
+          <li>แยกว่าจุดใดเป็น <strong>มิเตอร์หลัก/บิลอิสระ</strong> และจุดใดเป็น <strong>มิเตอร์ย่อย</strong></li>
+          <li>ใบแจ้งค่าไฟฟ้า กฟภ. หรือรูปถ่ายหน้าปัดมิเตอร์</li>
+          <li>วันที่อ่านหน่วย (เพื่อคำนวณจำนวนวันรอบบิลให้อัตโนมัติ)</li>
+          <li>จำนวนวันมีงานบุญ/กิจกรรมใหญ่ของวัดในรอบบิลนั้น</li>
+          <li>บิลต่อเนื่องอย่างน้อย 18 เดือนต่อขอบเขต เพื่อใช้หน้าคาดการณ์</li>
+        </ul>
+      </section>
+      <section class="card card-pad">
+        <div class="insight-head">${icon('shield')}<h2>การสำรองข้อมูล & ความแตกต่างของรุ่น 3</h2></div>
+        <p class="help-block">รุ่น 3 รวมความสามารถของรุ่น 1 และรุ่น 2 เข้าไว้ด้วยกัน: รองรับหลายมิเตอร์ + ป้องกันการบวกหน่วยซ้ำ, เทียบเดือนก่อนเฉพาะมิเตอร์ที่ข้อมูลครบ, เลือกเดือนแบบ พ.ศ., คาดการณ์ 3 แบบจำลองพร้อมกราฟเปรียบเทียบ, และบันทึกหลายมาตรการประหยัดไฟเทียบกันได้<br><br>ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ (ไม่ส่งขึ้นอินเทอร์เน็ต) <strong>ควรดาวน์โหลดไฟล์สำรอง JSON ทุกครั้งหลังบันทึกบิล</strong> เพื่อป้องกันข้อมูลหายหากล้างแคชเบราว์เซอร์</p>
+        <div style="margin-top:12px">${btn('ไปหน้าตั้งค่าและสำรองข้อมูล', 'settings', 'download', 'small primary')}</div>
+      </section>
+    </div>
+    <div class="guide-list">
+      ${[
+        ['เพิ่มอาคารและมิเตอร์', 'ตั้งรหัสมิเตอร์และเลือกบทบาท “นับรวมยอดวัด” สำหรับบิลจากการไฟฟ้า หรือ “มิเตอร์ย่อย” สำหรับมิเตอร์ตรวจเช็กภายใน', 'meters', 'ไปหน้ามิเตอร์'],
+        ['บันทึกบิลหรือนำเข้า CSV', 'กรอกเดือนแบบ พ.ศ., วันที่อ่านหน่วย, เลขมิเตอร์ครั้งก่อน–หลัง (ระบบคำนวณ kWh ให้) หรือนำเข้าไฟล์ CSV จาก Excel โดยระบบรองรับทั้งไฟล์หลายมิเตอร์และไฟล์รุ่น 1 พร้อมตารางตรวจทานก่อนนำเข้าจริง', 'bills', 'ไปทะเบียนบิล'],
+        ['ตรวจสอบภาพรวม & วิเคราะห์แนวโน้ม', 'ใช้สวิตช์รายเดือนเพื่อดูสัดส่วนอาคารและเช็กว่ามิเตอร์ใดยังไม่บันทึก และใช้กราฟ YoY ในหน้าวิเคราะห์เพื่อดูผลเทียบปีก่อน', 'analysis', 'ดูวิเคราะห์แนวโน้ม'],
+        ['คาดการณ์ 3 แบบจำลองและเทียบ MAE', 'เลือกขอบเขตทั้งวัดหรือรายมิเตอร์ ระบบแข่งกันระหว่างวิธีพื้นฐาน, OLS เชิงเส้น และ OLS ปรับฤดูกาล พร้อมวาดกราฟเปรียบเทียบให้ดูทันที', 'forecast', 'ไปคาดการณ์'],
+        ['จำลองและบันทึกหลายมาตรการ', 'ลองเปลี่ยนหลอด LED, แอร์ Inverter หรือปั๊มน้ำ แล้วกด “บันทึกเทียบทางเลือก” เพื่อเปรียบเทียบระยะคืนทุนรวมกัน', 'simulator', 'จำลองประหยัดไฟ'],
+        ['ส่งออกรายงาน PDF/CSV และสำรอง JSON', 'พิมพ์รายงานพร้อมกราฟเป็น PDF ได้ทันที และควรสำรอง JSON เก็บไว้ทุกเดือน', 'reports', 'ไปหน้ารายงาน']
+      ].map(([t, d, p, b]) => `<article class="guide-item"><div><h3>${t}</h3><p>${d}</p>${btn(b, p, '', 'small')}</div></article>`).join('')}
+    </div>`;
+}
+
+function detectLegacyLocalStorage(){
+  const found = [];
+  try{
+    const r1 = localStorage.getItem(LEGACY_V1_KEY);
+    if(r1){
+      const d1 = JSON.parse(r1);
+      if(Array.isArray(d1.real) && d1.real.length) found.push({ key:LEGACY_V1_KEY, ver:1, label:`รุ่น 1 (พบข้อมูลจริง ${d1.real.length} เดือน)`, raw:d1 });
+    }
+  }catch(_e){}
+  try{
+    const r2 = localStorage.getItem(LEGACY_V2_KEY);
+    if(r2){
+      const d2 = JSON.parse(r2);
+      if(Array.isArray(d2.meters) && (d2.meters.length || (Array.isArray(d2.bills) && d2.bills.length))){
+        found.push({ key:LEGACY_V2_KEY, ver:2, label:`รุ่น 2 (พบ ${d2.meters.length} มิเตอร์, ${(d2.bills || []).length} บิล)`, raw:d2 });
+      }
+    }
+  }catch(_e){}
+  return found;
+}
+
+function pageSettings(){
+  const s = state.settings;
+  const legacyList = detectLegacyLocalStorage();
+  const dirty = s.dirtyCount || 0;
+  return heading('ตั้งค่าและสำรองข้อมูล', 'จัดการข้อมูลวัด เกณฑ์แจ้งเตือน ย้ายข้อมูลจากรุ่น 1/2 และสำรองไฟล์ JSON') +
+    `<div class="two-col">
+      <section class="card card-pad">
+        <h2 style="margin-bottom:16px">ข้อมูลทั่วไปและเกณฑ์ติดตาม</h2>
+        <form id="settings-form">
+          <div class="form-grid">
+            <div class="field"><label for="st-temple">ชื่อวัด / สถานที่</label><input id="st-temple" name="templeName" maxlength="120" value="${esc(s.templeName)}" required></div>
+            <div class="field"><label for="st-prov">จังหวัด</label><input id="st-prov" name="province" maxlength="120" value="${esc(s.province)}"></div>
+            <div class="field full"><label for="st-owner">ผู้รับผิดชอบดูแลข้อมูล</label><input id="st-owner" name="owner" maxlength="120" value="${esc(s.owner)}" placeholder="เช่น ไวยาวัจกร / พระเลขาฯ"></div>
+            <div class="field"><label for="st-budget">งบค่าไฟทั้งวัดต่อเดือน (บาท)</label><input id="st-budget" name="budget" type="number" min="0" max="1000000000" step="0.01" value="${s.budget}" required><span class="hint">ใส่ 0 หากไม่กำหนดงบ</span></div>
+            <div class="field"><label for="st-threshold">เกณฑ์แจ้งเตือนเพิ่มเกิน (%)</label><input id="st-threshold" name="threshold" type="number" min="0" max="1000" step="0.1" value="${s.threshold}" required><span class="hint">เทียบฐาน kWh/วัน</span></div>
+            <div class="field full"><label for="st-rate">สมมติฐานราคาไฟ (บาท/kWh)</label><input id="st-rate" name="rate" type="number" min="0" max="1000" step="0.01" value="${s.rate}" required><span class="hint">ใช้ประมาณเงินในหน้าคาดการณ์และจำลอง (ไม่ใช่อัตรา กฟภ. ทางการ)</span></div>
+          </div>
+          <p class="form-error" id="st-error" role="alert"></p>
+          <div class="form-actions"><button class="btn primary">${icon('check', 'sm')}บันทึกการตั้งค่า</button></div>
+        </form>
+      </section>
+      <div>
+        <section class="card card-pad spaced">
+          <div class="insight-head">${icon('shield')}<h2>สำรองและกู้คืนข้อมูล (JSON)</h2></div>
+          ${dirty > 0
+            ? `<div class="banner warning" style="margin-bottom:12px">${icon('warn')}<span class="banner-body">มีการแก้ไขข้อมูลจริง <strong>${dirty} ครั้ง</strong> ที่ยังไม่ได้สำรองเป็นไฟล์ JSON แนะนำดาวน์โหลดเก็บไว้ทันที</span></div>`
+            : `<div class="banner success" style="margin-bottom:12px">${icon('check')}<span class="banner-body">${s.lastBackupAt ? 'สำรองล่าสุด ' + esc(new Date(s.lastBackupAt).toLocaleString('th-TH', {timeZone:'Asia/Bangkok'})) : 'ยังไม่มีการแก้ไขข้อมูลจริงที่ค้างสำรอง'}</span></div>`
+          }
+          <p class="help-block">รองรับการกู้คืนไฟล์สำรองจาก <strong>รุ่น 1, รุ่น 2 และรุ่น 3</strong> โดยระบบจะแปลงโครงสร้างให้อัตโนมัติพร้อมแสดงตัวอย่างก่อนยืนยัน</p>
+          <div class="heading-actions" style="margin-top:14px">
+            ${btn('สำรอง JSON รุ่น 3', 'backup-json', 'download', 'primary')}
+            ${btn('กู้คืน JSON (v1/v2/v3)', 'restore-json', 'upload')}
+          </div>
+          <p class="storage-notice">ข้อมูลจริง: ${state.real.meters.length} มิเตอร์ · ${state.real.bills.length} บิล · ${state.real.measures.length} มาตรการ<br>ข้อมูลจำลอง: ${state.demo.meters.length} มิเตอร์ · ${state.demo.bills.length} บิล · บันทึกอัตโนมัติในเบราว์เซอร์เมื่อ ${state.savedAt ? esc(new Date(state.savedAt).toLocaleString('th-TH', {timeZone:'Asia/Bangkok'})) : 'ยังไม่เคยบันทึก'}</p>
+        </section>
+        ${legacyList.length ? `<section class="card card-pad spaced" style="border-color:#e8cd8c;background:#fffbf0">
+          <h3 style="margin-bottom:8px">ตรวจพบข้อมูลเดิมในเบราว์เซอร์นี้</h3>
+          <p class="help-block" style="margin-bottom:12px">ระบบจะไม่ลบข้อมูลเดิมในคีย์เก่า กดปุ่มเพื่อนำเข้ามายังรุ่น 3 อย่างปลอดภัย</p>
+          <div style="display:flex;flex-direction:column;gap:8px">${legacyList.map((item, idx) => `<button type="button" class="btn small gold" data-migrate-local="${idx}">${icon('upload', 'sm')}นำเข้าข้อมูลจาก ${esc(item.label)}</button>`).join('')}</div>
+        </section>` : ''}
+        <section class="card card-pad spaced">
+          <h3>ใช้งานแบบไฟล์ออฟไลน์ในเครื่อง</h3>
+          <p class="help-block" style="margin:6px 0 12px">ดาวน์โหลดไฟล์ HTML เดี่ยวที่สะอาดและทำงานได้ออฟไลน์ทันที (ไม่ติดข้อมูลที่บันทึกอยู่ในเบราว์เซอร์นี้ หากต้องการย้ายข้อมูลให้ใช้ไฟล์ JSON ด้านบน)</p>
+          ${btn('ดาวน์โหลดไฟล์ HTML รุ่น 3', 'download-html', 'download')}
+        </section>
+        <section class="card card-pad">
+          <h3>จัดการชุดข้อมูล</h3>
+          <p class="help-block" style="margin:6px 0 12px">รีเซ็ตข้อมูลทดลองกลับเป็นค่าเริ่มต้น 24 เดือน 5 มิเตอร์ โดยไม่กระทบข้อมูลจริง</p>
+          <div class="heading-actions">
+            ${btn('คืนค่าข้อมูลจำลอง', 'reset-demo', 'restore', 'small')}
+            ${btn('ล้างข้อมูลจริงทั้งหมด', 'clear-real', 'trash', 'small danger')}
+          </div>
+        </section>
+      </div>
+    </div>`;
+}
+
+// ---------- DIALOGS ----------
+
+function confirmDialog(title, message, okLabel, onConfirm, danger=false){
+  const d = $('#confirm-dialog');
+  d.className = '';
+  d.innerHTML = `<div class="dialog-head"><h2 id="confirm-title">${esc(title)}</h2><button type="button" class="close" data-close aria-label="ปิด">${icon('close', 'sm')}</button></div>
+    <div class="dialog-body"><p style="line-height:1.7">${esc(message)}</p>
+    <div class="form-actions"><button type="button" class="btn" data-close>ยกเลิก</button><button type="button" class="btn ${danger ? 'danger' : 'primary'}" id="confirm-ok">${esc(okLabel)}</button></div></div>`;
+  d.showModal();
+  $$('[data-close]', d).forEach(b => b.onclick = () => d.close());
+  $('#confirm-ok', d).onclick = () => { d.close(); onConfirm(); };
+}
+
+function openMeterDialog(editId=null){
+  const existing = editId ? meterById(editId) : null;
+  const m = existing || {
+    id: '', code: E.autoMeterCode(meters(), true), name:'', type:'อาคารศาสนสถาน',
+    countsInTotal: true, active: true, note:''
+  };
+  const d = $('#meter-dialog');
+  d.innerHTML = `<div class="dialog-head"><h2 id="meter-title">${existing ? 'แก้ไขอาคาร / มิเตอร์' : 'เพิ่มอาคาร / มิเตอร์'}</h2><button type="button" class="close" data-close aria-label="ปิด">${icon('close', 'sm')}</button></div>
+    <form id="meter-form" class="dialog-body">
+      <div class="form-grid">
+        <div class="field"><label for="m-code">รหัสมิเตอร์</label><input id="m-code" name="code" maxlength="40" value="${esc(m.code)}" placeholder="เช่น M-01" required><span class="hint">ไม่ซ้ำกับมิเตอร์อื่น (ใช้จับคู่ใน CSV)</span></div>
+        <div class="field"><label for="m-type">ประเภทจุดใช้ไฟ</label><div class="select-wrap"><select id="m-type" name="type">${E.METER_TYPES.map(t => `<option value="${esc(t)}" ${t === m.type ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div></div>
+        <div class="field full"><label for="m-name">ชื่ออาคาร / จุดใช้ไฟ</label><input id="m-name" name="name" maxlength="120" value="${esc(m.name)}" placeholder="เช่น อุโบสถ, ศาลาการเปรียญ, กุฏิสงฆ์" required></div>
+        <div class="field full">
+          <label class="form-check">
+            <input type="checkbox" id="m-counted" name="countsInTotal" ${m.countsInTotal ? 'checked' : ''}>
+            <span><strong>นับรวมในยอดค่าไฟรวมของวัด (มิเตอร์หลัก / บิลอิสระจากการไฟฟ้า)</strong><br><span class="small muted">หากเป็นมิเตอร์ย่อยที่ติดพ่วงหลังมิเตอร์หลัก ให้<strong>เอาเครื่องหมายออก</strong> เพื่อป้องกันการบวกหน่วยซ้ำ</span></span>
+          </label>
+        </div>
+        ${existing ? `<div class="field full"><label class="form-check"><input type="checkbox" name="active" ${m.active ? 'checked' : ''}><span><strong>เปิดใช้งานอยู่</strong> (หากเลิกใช้หรือเปลี่ยนมิเตอร์ ให้เอาออกเพื่อเก็บประวัติย้อนหลัง)</span></label></div>` : ''}
+        <div class="field full"><label for="m-note">หมายเหตุ / หมายเลขผู้ใช้ไฟฟ้า (CA)</label><textarea id="m-note" name="note" maxlength="500" placeholder="เช่น หมายเลข PEA CA / ตำแหน่งติดตั้ง">${esc(m.note)}</textarea></div>
+      </div>
+      <p class="form-error" id="meter-error" role="alert"></p>
+      <div class="form-actions"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn primary">${icon('check', 'sm')}บันทึกมิเตอร์</button></div>
+    </form>`;
+  d.showModal();
+  $$('[data-close]', d).forEach(b => b.onclick = () => d.close());
+  // Auto-suggest code prefix M-/S- when creating new
+  if(!existing){
+    $('#m-counted', d).onchange = e => {
+      const codeInput = $('#m-code', d);
+      if(/^[MS]-\d+$/i.test(codeInput.value.trim())){
+        codeInput.value = E.autoMeterCode(meters(), e.target.checked);
+      }
+    };
+  }
+  $('#meter-form', d).onsubmit = ev => {
+    ev.preventDefault();
+    try{
+      const f = ev.target;
+      const obj = E.validateMeter({
+        id: existing ? existing.id : E.uid('m'),
+        code: f.code.value.trim(),
+        name: f.name.value.trim(),
+        type: f.type.value,
+        countsInTotal: f.countsInTotal.checked,
+        active: existing ? f.active.checked : true,
+        note: f.note.value.trim()
+      });
+      const dup = ds().meters.find(x => x.code.toLowerCase() === obj.code.toLowerCase() && x.id !== obj.id);
+      if(dup) throw Error('รหัสมิเตอร์ "' + obj.code + '" มีอยู่แล้วในระบบ');
+      if(existing){
+        state[mode].meters = E.sortedMeters(ds().meters.map(x => x.id === obj.id ? obj : x));
+      } else {
+        state[mode].meters = E.sortedMeters([...ds().meters, obj]);
+      }
+      const ok = save(true);
+      d.close();
+      render();
+      if(ok) toast(existing ? 'แก้ไขข้อมูลมิเตอร์แล้ว' : 'เพิ่มมิเตอร์ ' + obj.code + ' แล้ว');
+    }catch(err){
+      $('#meter-error', d).textContent = err.message;
+    }
+  };
+}
+
+function openBillDialog(editId=null, presetMeterId=''){
+  const mList = meters();
+  if(!mList.length){
+    toast('กรุณาเพิ่มอาคารหรือมิเตอร์อย่างน้อย 1 จุดก่อนบันทึกบิล', {type:'warn'});
+    openMeterDialog();
+    return;
+  }
+  const existing = editId ? bills().find(b => b.id === editId) : null;
+  const activeMs = mList.filter(m => m.active);
+  const defaultMeterId = existing ? existing.meterId : (presetMeterId || billFilterMeter || (activeMs[0] || mList[0]).id);
+  const meterBills = bills().filter(b => b.meterId === defaultMeterId).sort((a, b) => a.month.localeCompare(b.month));
+  const defaultMonth = existing ? existing.month : (meterBills.length ? E.nextMonth(meterBills.at(-1).month) : currentMonth());
+  const b = existing || {
+    id:'', meterId: defaultMeterId, month: defaultMonth,
+    kwh:'', amount:'', days: E.daysInMonth(defaultMonth), activity:0,
+    billDate:'', prevReading:'', currReading:'', tag:'', note:''
+  };
+
+  const d = $('#bill-dialog');
+  d.innerHTML = `<div class="dialog-head"><h2 id="bill-title">${existing ? 'แก้ไขบิลค่าไฟ' : 'บันทึกบิลค่าไฟ'} ${mode === 'demo' ? '<span class="tag amber">ข้อมูลจำลอง</span>' : ''}</h2><button type="button" class="close" data-close aria-label="ปิด">${icon('close', 'sm')}</button></div>
+    <form id="bill-form" class="dialog-body">
+      <div class="form-grid">
+        <div class="field full"><label for="b-meter">อาคาร / มิเตอร์</label><div class="select-wrap"><select id="b-meter" name="meterId" required>${meterOptionsHtml(b.meterId, false, !existing)}</select></div></div>
+        <div class="field"><label>เดือนรอบบิล (พ.ศ.)</label>${thaiMonthPicker('b-month', 'month', b.month, {allowEmpty:false})}<span class="hint">แก้ไขเดือนได้หากคีย์ผิด</span></div>
+        <div class="field"><label for="b-date">วันที่อ่านหน่วย / สิ้นสุดรอบบิล</label><input id="b-date" name="billDate" type="date" value="${esc(b.billDate)}"><span class="hint" id="b-days-hint">ใช้คำนวณจำนวนวันรอบบิลจากบิลก่อนหน้าอัตโนมัติ</span></div>
+        <div class="field"><label for="b-prev">เลขมิเตอร์ครั้งก่อน (ไม่บังคับ)</label><input id="b-prev" name="prevReading" type="number" min="0" step="0.01" value="${b.prevReading === null ? '' : esc(b.prevReading)}" placeholder="เช่น 12500"></div>
+        <div class="field"><label for="b-curr">เลขมิเตอร์ครั้งนี้ (ไม่บังคับ)</label><input id="b-curr" name="currReading" type="number" min="0" step="0.01" value="${b.currReading === null ? '' : esc(b.currReading)}" placeholder="เช่น 13200"></div>
+        <div class="field full" id="b-calc-row" style="display:none"><div class="calc-strip"><span id="b-calc-text"></span><button type="button" class="btn small primary" id="b-apply-kwh">ใช้ค่านี้เป็นหน่วยไฟ</button></div></div>
+        <div class="field"><label for="b-kwh">หน่วยไฟฟ้า (kWh)</label><input id="b-kwh" name="kwh" type="number" min="0" max="100000000" step="0.01" value="${esc(b.kwh)}" placeholder="เช่น 700" required></div>
+        <div class="field"><label for="b-amount">ยอดเงินรอบปัจจุบัน (บาท)</label><input id="b-amount" name="amount" type="number" min="0" max="1000000000" step="0.01" value="${esc(b.amount)}" placeholder="เช่น 3150" required></div>
+        <div class="field"><label for="b-days">จำนวนวันในรอบบิล</label><input id="b-days" name="days" type="number" min="1" max="62" step="1" value="${b.days}" required></div>
+        <div class="field"><label for="b-activity">จำนวนวันมีกิจกรรมของวัด</label><input id="b-activity" name="activity" type="number" min="0" max="${b.days}" step="1" value="${b.activity}" required><span class="hint" id="b-act-hint">ไม่เกิน ${b.days} วัน</span></div>
+        <div class="field full"><label for="b-tag">แท็กเหตุการณ์ประจำรอบบิล</label><div class="select-wrap"><select id="b-tag" name="tag">${E.BILL_TAGS.map(t => `<option value="${t.id}" ${t.id === b.tag ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select></div></div>
+        <div class="field full"><label for="b-note">หมายเหตุ / บริบทของรอบบิล</label><textarea id="b-note" name="note" maxlength="1000" placeholder="เช่น งานบุญ อากาศร้อนจัด เปลี่ยนหลอด LED หรือบิลประมาณการ">${esc(b.note)}</textarea></div>
+      </div>
+      <p class="form-error" id="bill-error" role="alert"></p>
+      <div class="form-actions"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn primary">${icon('check', 'sm')}บันทึกบิล${mode === 'demo' ? ' (จำลอง)' : ''}</button></div>
+    </form>`;
+  d.showModal();
+  $$('[data-close]', d).forEach(btnEl => btnEl.onclick = () => d.close());
+
+  const meterSel = $('#b-meter', d);
+  const dateInput = $('#b-date', d);
+  const daysInput = $('#b-days', d);
+  const actInput = $('#b-activity', d);
+  const actHint = $('#b-act-hint', d);
+  const daysHint = $('#b-days-hint', d);
+  const prevInput = $('#b-prev', d);
+  const currInput = $('#b-curr', d);
+  const kwhInput = $('#b-kwh', d);
+  const calcRow = $('#b-calc-row', d);
+  const calcText = $('#b-calc-text', d);
+
+  const syncActivityMax = () => {
+    const dv = Math.max(0, Math.min(62, Number(daysInput.value) || 0));
+    actInput.max = String(dv);
+    actHint.textContent = `ต้องเป็นจำนวนเต็ม 0–${dv} วัน`;
+  };
+  daysInput.oninput = syncActivityMax;
+
+  let prevAutoFilled = false;
+  prevInput.addEventListener('input', () => { prevAutoFilled = false; });
+  const autoSuggestDays = () => {
+    const mId = meterSel.value;
+    const mVal = $('#b-month', d).value;
+    if(!mId || !E.isValidMonth(mVal)) return;
+    const prevBill = bills().find(x => x.meterId === mId && x.month === E.prevMonth(mVal));
+    if(!existing && (prevInput.value === '' || prevAutoFilled)){
+      if(prevBill && prevBill.currReading !== null){
+        prevInput.value = prevBill.currReading;
+        prevAutoFilled = true;
+      } else if(prevAutoFilled){
+        prevInput.value = '';
+        prevAutoFilled = false;
+      }
+    }
+    if(prevBill && prevBill.billDate && dateInput.value){
+      const diff = E.dateDiffDays(prevBill.billDate, dateInput.value);
+      if(diff !== null && diff >= 1 && diff <= 62){
+        daysInput.value = diff;
+        daysHint.textContent = `คำนวณอัตโนมัติ ${diff} วัน (เทียบ ${dateLabel(prevBill.billDate)})`;
+        syncActivityMax();
+        return;
+      }
+    }
+    if(!existing){
+      daysInput.value = E.daysInMonth(mVal);
+      daysHint.textContent = `ค่าตั้งต้นตามปฏิทิน (${E.daysInMonth(mVal)} วัน)`;
+      syncActivityMax();
+    }
+  };
+
+  const updateReadingCalc = () => {
+    const p = prevInput.value.trim(), c = currInput.value.trim();
+    if(p !== '' && c !== ''){
+      const pv = Number(p), cv = Number(c);
+      if(Number.isFinite(pv) && Number.isFinite(cv) && cv >= pv){
+        const diff = Math.round((cv - pv) * 100) / 100;
+        calcRow.style.display = 'block';
+        calcText.innerHTML = `ผลต่างเลขมิเตอร์ = <strong>${fmt(diff, 2)} kWh</strong>`;
+        $('#b-apply-kwh', d).onclick = () => { kwhInput.value = diff; };
+        return;
+      }
+    }
+    calcRow.style.display = 'none';
+  };
+  prevInput.oninput = updateReadingCalc;
+  currInput.oninput = updateReadingCalc;
+  meterSel.onchange = () => { autoSuggestDays(); updateReadingCalc(); };
+  dateInput.onchange = autoSuggestDays;
+  bindMonthPickers(d, () => { autoSuggestDays(); updateReadingCalc(); });
+  syncActivityMax();
+  updateReadingCalc();
+
+  $('#bill-form', d).onsubmit = ev => {
+    ev.preventDefault();
+    try{
+      const f = ev.target;
+      const obj = E.validateBill({
+        id: existing ? existing.id : E.uid('b'),
+        meterId: f.meterId.value,
+        month: $('#b-month', d).value,
+        kwh: f.kwh.value,
+        amount: f.amount.value,
+        days: f.days.value,
+        activity: f.activity.value,
+        billDate: f.billDate.value,
+        prevReading: f.prevReading.value,
+        currReading: f.currReading.value,
+        tag: f.tag.value,
+        note: f.note.value
+      });
+      const dup = bills().find(x => x.meterId === obj.meterId && x.month === obj.month && x.id !== obj.id);
+      if(dup){
+        throw Error(`มิเตอร์นี้มีบิลเดือน ${monthLabel(obj.month)} อยู่แล้ว กรุณาแก้ไขรายการเดิมแทนการบันทึกซ้ำ`);
+      }
+      if(existing){
+        state[mode].bills = E.sortedBills(bills().map(x => x.id === obj.id ? obj : x));
+      } else {
+        state[mode].bills = E.sortedBills([...bills(), obj]);
+      }
+      overviewMonth = obj.month;
+      const yr = obj.month.slice(0, 4);
+      if(billFilterYear !== 'all' && billFilterYear !== yr) billFilterYear = 'all';
+      const ok = save(true);
+      d.close();
+      render();
+      if(ok) toast(existing ? 'อัปเดตบิลเรียบร้อยแล้ว' : 'บันทึกบิล ' + monthLabel(obj.month, true) + ' แล้ว');
+    }catch(err){
+      $('#bill-error', d).textContent = err.message;
+    }
+  };
+}
+
+let importState = { text:'', plan:null };
+
+function openImportDialog(){
+  const d = $('#preview-dialog');
+  d.className = 'wide';
+  const mList = meters();
+  d.innerHTML = `<div class="dialog-head"><h2 id="preview-title">นำเข้าบิลค่าไฟจาก CSV (ตรวจทานก่อนบันทึก)</h2><button type="button" class="close" data-close aria-label="ปิด">${icon('close', 'sm')}</button></div>
+    <div class="dialog-body">
+      <div class="form-grid" style="margin-bottom:14px">
+        <div class="field full">
+          <label for="imp-file">เลือกไฟล์ CSV (รองรับทั้งไฟล์หลายมิเตอร์รุ่น 2/3 และไฟล์มิเตอร์เดียวรุ่น 1)</label>
+          <input id="imp-file" type="file" accept=".csv,text/csv">
+          <span class="hint">หัวตารางที่แนะนำ: meter_code, month, kwh, amount, days, activity, bill_date, prev_reading, curr_reading, tag, note</span>
+        </div>
+        <div class="field">
+          <label for="imp-target">มิเตอร์ปลายทาง (กรณีไฟล์ไม่มีคอลัมน์ meter_code)</label>
+          <div class="select-wrap"><select id="imp-target"><option value="">— เลือกมิเตอร์ —</option>${meterOptionsHtml(billFilterMeter || (mList[0] ? mList[0].id : ''), false)}</select></div>
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <label class="form-check"><input type="checkbox" id="imp-autocreate" checked><span>สร้างมิเตอร์ใหม่อัตโนมัติหากพบรหัสที่ยังไม่มีในระบบ</span></label>
+        </div>
+      </div>
+      <div id="imp-preview"><div class="empty-chart" style="min-height:110px;border:1px dashed var(--line-strong);border-radius:10px">เลือกไฟล์ CSV เพื่อดูตารางตรวจสอบก่อนยืนยันนำเข้าจริง</div></div>
+      <div class="form-actions">
+        <button type="button" class="btn soft" id="imp-template">${icon('download', 'sm')}ดาวน์โหลดแบบฟอร์ม CSV</button>
+        <button type="button" class="btn" data-close>ปิด</button>
+        <button type="button" class="btn primary" id="imp-commit" disabled>${icon('check', 'sm')}ยืนยันนำเข้า</button>
+      </div>
+    </div>`;
+  d.showModal();
+  $$('[data-close]', d).forEach(b => b.onclick = () => d.close());
+  $('#imp-template', d).onclick = () => downloadCsvTemplate();
+  importState = { text:'', plan:null };
+
+  const refreshPreview = () => {
+    const pv = $('#imp-preview', d);
+    const commitBtn = $('#imp-commit', d);
+    if(!importState.text){ commitBtn.disabled = true; return; }
+    try{
+      const plan = E.planCsvImport(importState.text, ds(), {
+        targetMeterId: $('#imp-target', d).value,
+        autoCreateMeters: $('#imp-autocreate', d).checked
+      });
+      importState.plan = plan;
+      const validTotal = plan.toAdd.length + plan.toUpdate.length;
+      const sample = [...plan.toAdd.map(x => ({...x, act:'เพิ่มใหม่'})), ...plan.toUpdate.map(x => ({...x, act:'เขียนทับ'}))].slice(0, 8);
+      pv.innerHTML = `
+        <div class="stats-grid" style="margin-bottom:12px">
+          ${stat('เพิ่มใหม่', fmt(plan.toAdd.length), 'แถว', 'ไม่ทับของเดิม', 'plus')}
+          ${stat('ทับรายการเดิม', fmt(plan.toUpdate.length), 'แถว', 'มิเตอร์+เดือนซ้ำ', 'edit')}
+          ${stat('สร้างมิเตอร์ใหม่', fmt(plan.newMeters.length), 'จุด', plan.newMeters.map(m => esc(m.code)).join(', ') || '—', 'building')}
+          ${stat('ข้าม/ผิดพลาด', fmt(plan.errors.length), 'แถว', plan.errors.length ? 'ตรวจดูด้านล่าง' : 'ไม่พบข้อผิดพลาด', 'warn')}
+        </div>
+        ${plan.errors.length ? `<div class="banner error" style="margin-bottom:12px">${icon('warn')}<div class="banner-body"><strong>แถวที่นำเข้าไม่ได้:</strong><br>${plan.errors.slice(0, 8).map(e => `• แถวที่ ${e.lineNo}: ${esc(e.message)}`).join('<br>')}${plan.errors.length > 8 ? `<br>...และอีก ${plan.errors.length - 8} แถว` : ''}</div></div>` : ''}
+        ${sample.length ? `<div class="table-scroll" style="border:1px solid var(--line);border-radius:10px"><table>
+          <thead><tr><th>การทำงาน</th><th>แถว</th><th>มิเตอร์</th><th>เดือน</th><th class="num">kWh</th><th class="num">บาท</th><th class="num">วัน</th></tr></thead>
+          <tbody>${sample.map(x => `<tr>
+            <td><span class="tag ${x.act === 'เพิ่มใหม่' ? '' : 'amber'}">${x.act}</span></td>
+            <td>${x.lineNo}</td>
+            <td>${esc(x.meterCode)} · ${esc(x.meterName)}</td>
+            <td>${monthLabel(x.bill.month, true)}</td>
+            <td class="num">${fmt(x.bill.kwh, 1)}</td>
+            <td class="num">${fmt(x.bill.amount, 2)}</td>
+            <td class="num">${x.bill.days}${x.daysInferred ? '*' : ''}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>${validTotal > 8 ? `<p class="small muted" style="margin-top:6px">แสดงตัวอย่าง 8 จาก ${validTotal} แถว (* วันรอบบิลเติมตามปฏิทิน)</p>` : ''}` : ''}`;
+      commitBtn.disabled = validTotal === 0;
+    }catch(err){
+      importState.plan = null;
+      pv.innerHTML = `<div class="banner error">${icon('warn')}<span class="banner-body">${esc(err.message)}</span></div>`;
+      commitBtn.disabled = true;
+    }
+  };
+
+  $('#imp-file', d).onchange = async ev => {
+    const file = ev.target.files[0];
+    if(!file) return;
+    if(file.size > 5e6){ toast('ไฟล์ CSV ต้องมีขนาดไม่เกิน 5 MB', {type:'error'}); return; }
+    importState.text = await file.text();
+    refreshPreview();
+  };
+  $('#imp-target', d).onchange = refreshPreview;
+  $('#imp-autocreate', d).onchange = refreshPreview;
+
+  $('#imp-commit', d).onclick = () => {
+    const plan = importState.plan;
+    if(!plan) return;
+    try{
+      const nextMeters = E.sortedMeters([...ds().meters, ...plan.newMeters]);
+      const billMap = new Map(ds().bills.map(b => [b.meterId + '|' + b.month, b]));
+      [...plan.toAdd, ...plan.toUpdate].forEach(item => {
+        const key = item.bill.meterId + '|' + item.bill.month;
+        const old = billMap.get(key);
+        billMap.set(key, old ? {...item.bill, id: old.id} : item.bill);
+      });
+      state[mode] = E.validateDataset({ meters: nextMeters, bills: [...billMap.values()], measures: ds().measures });
+      const ok = save(true);
+      d.close();
+      render();
+      if(ok) toast(`นำเข้าสำเร็จ: เพิ่ม ${plan.toAdd.length} · ทับ ${plan.toUpdate.length}${plan.newMeters.length ? ` · สร้างมิเตอร์ใหม่ ${plan.newMeters.length}` : ''}`);
+    }catch(err){
+      toast('นำเข้าไม่สำเร็จ: ' + err.message, {type:'error'});
+    }
+  };
+}
+
+function downloadCsvTemplate(){
+  const header = 'meter_code,meter_name,month,kwh,amount,days,activity,bill_date,prev_reading,curr_reading,tag,note';
+  const sample = 'M-01,อุโบสถ,2026-01,750,3200,31,4,2026-01-31,12500,13250,,ตัวอย่างข้อมูล (ลบแถวนี้ก่อนนำเข้าจริง)';
+  download('wat-mabphai-v3-template.csv', '\ufeff' + header + '\r\n' + sample + '\r\n', 'text/csv;charset=utf-8');
+}
+
+function applyBackupRestore(parsed){
+  confirmDialog(
+    'ยืนยันการกู้คืนข้อมูล (จากรุ่น ' + parsed.sourceVersion + ')',
+    `ไฟล์มีข้อมูลจริง ${parsed.real.meters.length} มิเตอร์ / ${parsed.real.bills.length} บิล และข้อมูลจำลอง ${parsed.demo.meters.length} มิเตอร์ / ${parsed.demo.bills.length} บิล${parsed.note ? ' — ' + parsed.note : ''} การกู้คืนจะแทนที่ข้อมูลปัจจุบันในเครื่องนี้`,
+    'ยืนยันกู้คืน',
+    () => {
+      state.real = parsed.real;
+      state.demo = parsed.demo;
+      state.settings = {...parsed.settings, dirtyCount:0};
+      storageLoadError = false;
+      overviewMonth = '';
+      const ok = save(false);
+      render();
+      if(ok) toast('กู้คืนข้อมูลเรียบร้อยแล้ว' + (parsed.note ? ' (' + parsed.note + ')' : ''));
+    }
+  );
+}
+
+// ---------- ACTIONS & BINDING ----------
+
+function handleAction(action){
+  if(validPages.has(action)){ go(action); return; }
+  const map = {
+    'add-meter': () => openMeterDialog(),
+    'add-bill': () => openBillDialog(),
+    'switch-demo': () => { mode = 'demo'; overviewMonth = ''; render(); toast('สลับไปยังชุดข้อมูลจำลอง 24 เดือน 5 มิเตอร์แล้ว'); },
+    'open-import': () => openImportDialog(),
+    'template-csv': () => downloadCsvTemplate(),
+    'menu': () => {
+      menuOpen = !menuOpen;
+      document.body.classList.toggle('menu-open', menuOpen);
+      const tgl = $('.toggle-menu');
+      if(tgl) tgl.setAttribute('aria-expanded', String(menuOpen));
+    },
+    'close-menu': () => {
+      menuOpen = false;
+      document.body.classList.remove('menu-open');
+      const tgl = $('.toggle-menu');
+      if(tgl) tgl.setAttribute('aria-expanded', 'false');
+    },
+    'export-csv': () => {
+      if(reportFrom && reportTo && reportFrom > reportTo){ toast('เดือนเริ่มต้นต้องไม่เกินเดือนสิ้นสุด', {type:'warn'}); return; }
+      const rows = getReportRows();
+      if(!rows.length){ toast('ไม่มีข้อมูลบิลในช่วงรายงานที่เลือก', {type:'warn'}); return; }
+      download(`wat-mabphai-v3-${mode}.csv`, E.csvEncodeBills(rows, meters()), 'text/csv;charset=utf-8');
+      toast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+    },
+    'print': () => window.print(),
+    'backup-json': () => {
+      state.settings.lastBackupAt = new Date().toISOString();
+      state.settings.dirtyCount = 0;
+      const savedOk = save(false);
+      const payload = { format:'wat-mabphai-energy', version:3, real:state.real, demo:state.demo, settings:state.settings, exportedAt:new Date().toISOString() };
+      download('wat-mabphai-backup-v3-' + currentMonth() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+      render();
+      toast(savedOk ? 'ดาวน์โหลดไฟล์สำรอง JSON รุ่น 3 แล้ว' : 'ดาวน์โหลดไฟล์สำรอง JSON แล้ว (แต่บันทึกสถานะลงเบราว์เซอร์ไม่สำเร็จ)', savedOk ? {} : {type:'warn'});
+    },
+    'restore-json': () => { const el = $('#json-input'); el.value = ''; el.click(); },
+    'download-html': () => {
+      if(CLEAN_HTML_SNAPSHOT){
+        download('wat-mabphai-energy-v3.html', CLEAN_HTML_SNAPSHOT, 'text/html;charset=utf-8');
+        toast('ดาวน์โหลดไฟล์ HTML ออฟไลน์รุ่น 3 เรียบร้อยแล้ว');
+      } else {
+        toast('ไม่สามารถสร้างไฟล์ HTML อัตโนมัติได้ กรุณาบันทึกหน้าเว็บนี้ด้วย Ctrl+S', {type:'warn'});
+      }
+    },
+    'reset-demo': () => confirmDialog(
+      'คืนค่าข้อมูลจำลองเริ่มต้น',
+      'ข้อมูลทดลองที่แก้ไขไว้จะถูกแทนด้วยข้อมูลจำลอง 24 เดือน 5 มิเตอร์ (ข้อมูลจริงไม่ได้รับผลกระทบ)',
+      'คืนค่าข้อมูลจำลอง',
+      () => { state.demo = E.createDemoDataset(); overviewMonth = ''; const ok = save(false); render(); if(ok) toast('คืนค่าข้อมูลจำลองแล้ว'); }
+    ),
+    'clear-real': () => confirmDialog(
+      'ล้างข้อมูลจริงทั้งหมด',
+      'มิเตอร์ บิล และมาตรการในชุดข้อมูลจริงทั้งหมดจะถูกลบ แนะนำให้สำรองไฟล์ JSON ก่อนดำเนินการ',
+      'ลบข้อมูลจริงทั้งหมด',
+      () => { state.real = E.emptyDataset(); state.settings.dirtyCount = 0; overviewMonth = ''; const ok = save(false); render(); if(ok) toast('ล้างข้อมูลจริงแล้ว'); },
+      true
+    ),
+    'raw-backup': () => {
+      try{
+        download('wat-mabphai-raw-storage.txt', localStorage.getItem(STORAGE_KEY) || '');
+        toast('ดาวน์โหลดข้อมูลดิบจากเบราว์เซอร์แล้ว');
+      }catch(_e){
+        toast('ไม่สามารถอ่านพื้นที่จัดเก็บของเบราว์เซอร์ได้', {type:'error'});
+      }
+    }
+  };
+  if(map[action]) map[action]();
+}
+
+function render(){
+  const pages = {
+    overview: pageOverview,
+    meters: pageMeters,
+    bills: pageBills,
+    analysis: pageAnalysis,
+    forecast: pageForecast,
+    simulator: pageSimulator,
+    reports: pageReports,
+    guide: pageGuide,
+    settings: pageSettings
+  };
+  document.body.classList.toggle('menu-open', menuOpen);
+  const currentTitle = (NAV_ITEMS.find(x => x[0] === page) || NAV_ITEMS[0])[2];
+  const dirty = state.settings.dirtyCount || 0;
+
+  $('#app').innerHTML = `<div class="shell">
+    <button type="button" class="mobile-scrim" data-action="close-menu" aria-label="ปิดเมนู"></button>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">${icon('bolt', 'large')}</div>
+        <div>
+          <div class="brand-name">${esc(state.settings.templeName)}</div>
+          <div class="brand-sub">ENERGY MANAGER V3</div>
+        </div>
+      </div>
+      <div class="nav-caption">จัดการพลังงานไฟฟ้า</div>
+      <nav class="nav" aria-label="เมนูหลัก">
+        ${NAV_ITEMS.map(([p, ico, label]) => `
+          <button type="button" data-page="${p}" class="${page === p ? 'active' : ''}" ${page === p ? 'aria-current="page"' : ''}>
+            ${icon(ico)}<span>${label}</span>
+            ${p === 'meters' && meters().length ? `<span class="nav-badge">${meters().length}</span>` : ''}
+            ${p === 'settings' && dirty > 0 ? '<span class="nav-dot" title="มีการแก้ไขที่ยังไม่สำรอง JSON"></span>' : ''}
+          </button>`).join('')}
+      </nav>
+      <div class="side-bottom">
+        <div class="side-note"><strong>ใช้พลังงานอย่างรู้คุณค่า</strong>แยกมิเตอร์หลัก–ย่อยชัดเจน<br>วางแผนจากหลักฐานจริง</div>
+        <div class="side-footer">${esc(state.settings.templeName)} · ${esc(state.settings.province)}<br>รุ่น 3 · รวมมิเตอร์ & พยากรณ์ 3 โมเดล</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <button type="button" class="toggle-menu" data-action="menu" aria-label="เปิดเมนู" aria-expanded="${menuOpen}">${icon('menu')}</button>
+          <div class="breadcrumb">${esc(state.settings.templeName)} <span>/</span> <strong>${currentTitle}</strong></div>
+        </div>
+        <div class="top-actions">
+          ${dirty > 0 ? `<button type="button" class="backup-chip no-print" data-action="backup-json" title="มีการแก้ไขข้อมูลจริงที่ยังไม่ได้สำรอง JSON">${icon('download', 'sm')}<span class="chip-text">ค้างสำรอง (${dirty})</span></button>` : ''}
+          <div class="mode-switch" aria-label="เลือกชุดข้อมูล">
+            <button type="button" data-mode="real" class="${mode === 'real' ? 'selected' : ''}" aria-pressed="${mode === 'real'}">ข้อมูลจริง</button>
+            <button type="button" data-mode="demo" class="${mode === 'demo' ? 'selected' : ''}" aria-pressed="${mode === 'demo'}">ทดลองระบบ</button>
+          </div>
+        </div>
+      </header>
+      <div class="content">
+        ${mode === 'demo' ? `<div class="banner demo no-print">${icon('info')}<span class="banner-body"><strong>กำลังดูข้อมูลจำลอง (5 มิเตอร์ · 24 เดือน):</strong> ตัวเลขสร้างขึ้นเพื่อทดสอบระบบ ไม่ใช่บิลจริงของวัด การแก้ไขในโหมดนี้จะไม่กระทบข้อมูลจริง</span></div>` : ''}
+        ${!storageOK ? `<div class="banner error no-print">${icon('warn')}<span class="banner-body"><strong>${storageLoadError ? 'อ่านข้อมูลเดิมไม่ได้ ระบบล็อกไม่ให้เขียนทับ' : 'บันทึกข้อมูลลงเครื่องไม่สำเร็จ'}</strong> ${storageLoadError ? btn('ดาวน์โหลดข้อมูลดิบ', 'raw-backup', 'download', 'small') : btn('สำรอง JSON ทันที', 'backup-json', 'download', 'small')}</span></div>` : ''}
+        ${pages[page]()}
+      </div>
+      <footer class="page-footer">
+        <span>${esc(state.settings.templeName)} · ระบบบันทึก วิเคราะห์ และวางแผนลดค่าไฟ (รุ่น 3)</span>
+        <span style="display:inline-flex;align-items:center;gap:5px">${icon('shield', 'sm')} ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ · ควรสำรอง JSON สม่ำเสมอ</span>
+      </footer>
+    </main>
+  </div>`;
+
+  bind();
+  if(page === 'simulator') runSimulation($('#sim-form'));
+  bindChartTooltips();
+}
+
+function bind(){
+  $$('[data-page]').forEach(b => b.onclick = () => go(b.dataset.page));
+  $$('[data-action]').forEach(b => b.onclick = () => handleAction(b.dataset.action));
+  $$('[data-mode]').forEach(b => b.onclick = () => {
+    mode = b.dataset.mode;
+    overviewMonth = '';
+    simFormDraft.meterId = '';
+    simFormDraft.rate = state.settings.rate;
+    render();
+  });
+
+  // Overview controls
+  $$('[data-ov-mode]').forEach(b => b.onclick = () => { overviewViewMode = b.dataset.ovMode; render(); });
+  if($('#ov-scope')) $('#ov-scope').onchange = e => { overviewScope = e.target.value; render(); };
+  if($('#ov-month')) $('#ov-month').onchange = e => { overviewMonth = e.target.value; render(); };
+  if($('#ov-year')) $('#ov-year').onchange = e => { overviewYear = e.target.value; render(); };
+
+  // Meter actions
+  $$('[data-view-meter-bills]').forEach(b => b.onclick = () => { billFilterMeter = b.dataset.viewMeterBills; billFilterYear = 'all'; billSearch = ''; go('bills'); });
+  $$('[data-edit-meter]').forEach(b => b.onclick = () => openMeterDialog(b.dataset.editMeter));
+  $$('[data-toggle-meter]').forEach(b => b.onclick = () => {
+    const m = meterById(b.dataset.toggleMeter);
+    if(!m) return;
+    const nextActive = !m.active;
+    state[mode].meters = E.sortedMeters(ds().meters.map(x => x.id === m.id ? {...x, active: nextActive} : x));
+    const ok = save(true);
+    render();
+    if(ok) toast(nextActive ? `เปิดใช้งาน ${m.code} แล้ว` : `ปิดใช้งาน ${m.code} แล้ว (ประวัติบิลยังอยู่ครบ)`);
+  });
+  $$('[data-del-meter]').forEach(b => b.onclick = () => {
+    const m = meterById(b.dataset.delMeter);
+    if(!m) return;
+    if(bills().some(x => x.meterId === m.id)){
+      toast('ไม่สามารถลบมิเตอร์ที่มีบิลแล้วได้ กรุณาใช้ปุ่ม “ปิดใช้งาน” แทน', {type:'warn'});
+      return;
+    }
+    confirmDialog('ลบมิเตอร์ ' + m.code, `ยืนยันลบ "${m.name}" ออกจากระบบ?`, 'ลบมิเตอร์', () => {
+      state[mode].meters = ds().meters.filter(x => x.id !== m.id);
+      const ok = save(true);
+      render();
+      if(ok) toast('ลบมิเตอร์แล้ว');
+    }, true);
+  });
+
+  // Bill table actions & LIVE search (no full #app re-render!)
+  const bindBillRowButtons = (root=document) => {
+    $$('[data-edit-bill]', root).forEach(b => b.onclick = () => openBillDialog(b.dataset.editBill));
+    $$('[data-del-bill]', root).forEach(b => b.onclick = () => {
+      const target = bills().find(x => x.id === b.dataset.delBill);
+      if(!target) return;
+      const targetMode = mode;
+      confirmDialog('ลบบิล ' + monthLabel(target.month), `ต้องการลบบิลของ ${meterLabel(target.meterId)} เดือน ${monthLabel(target.month)} (${fmt(target.kwh, 1)} kWh) หรือไม่?`, 'ลบบิล', () => {
+        state[targetMode].bills = (state[targetMode].bills || []).filter(x => x.id !== target.id);
+        const ok = save(true);
+        render();
+        if(ok) toast('ลบบิล ' + monthLabel(target.month, true) + ' แล้ว', {
+          undoFn: () => {
+            state[targetMode].bills = E.sortedBills([...(state[targetMode].bills || []), target]);
+            save(true);
+            render();
+            toast('กู้คืนบิลกลับคืนแล้ว');
+          }
+        });
+      }, true);
+    });
+  };
+  bindBillRowButtons();
+
+  if($('#bill-f-meter')) $('#bill-f-meter').onchange = e => { billFilterMeter = e.target.value; render(); };
+  if($('#bill-f-year')) $('#bill-f-year').onchange = e => { billFilterYear = e.target.value; render(); };
+  if($('#bill-f-tag')) $('#bill-f-tag').onchange = e => { billFilterTag = e.target.value; render(); };
+  if($('#bill-search')){
+    $('#bill-search').oninput = e => {
+      billSearch = e.target.value;
+      const rows = getFilteredBills();
+      const wrap = $('#bill-table-container');
+      const cnt = $('#bill-count-label');
+      if(wrap){ wrap.innerHTML = renderFullBillTable(rows); bindBillRowButtons(wrap); }
+      if(cnt){ cnt.textContent = 'พบ ' + rows.length + ' รายการ'; }
+    };
+  }
+
+  // Analysis controls
+  if($('#an-scope')) $('#an-scope').onchange = e => { analysisScope = e.target.value; render(); };
+  if($('#an-year')) $('#an-year').onchange = e => { analysisYear = e.target.value; render(); };
+  $$('[data-an-metric]').forEach(b => b.onclick = () => { analysisMetric = b.dataset.anMetric; render(); });
+
+  // Forecast controls
+  if($('#fc-scope')) $('#fc-scope').onchange = e => { forecastScope = e.target.value; lastForecast = null; render(); };
+  if($('#fc-days')){
+    $('#fc-days').oninput = () => {
+      const a = $('#fc-activity');
+      if(a) a.max = String(Math.max(0, Math.min(62, Number($('#fc-days').value) || 0)));
+    };
+  }
+  if($('#forecast-form')) $('#forecast-form').onsubmit = e => { e.preventDefault(); runForecast(e.target); };
+
+  // Simulator controls
+  $$('[data-preset]').forEach(b => b.onclick = () => {
+    const p = SIM_PRESETS[Number(b.dataset.preset)];
+    if(!p) return;
+    simFormDraft = { ...simFormDraft, name:p.name, oldW:p.oldW, newW:p.newW, count:p.count, hours:p.hours, days:p.days, cost:p.cost };
+    render();
+  });
+  if($('#sim-form')){
+    $('#sim-form').onsubmit = e => { e.preventDefault(); runSimulation(e.target); };
+    $('#sim-save').onclick = () => {
+      try{
+        const form = $('#sim-form');
+        const x = readSimForm(form);
+        simFormDraft = {...x};
+        const ms = E.validateMeasure({ ...x, id: E.uid('ms'), createdAt: new Date().toISOString() });
+        state[mode].measures = [...(ds().measures || []), ms];
+        const ok = save(true);
+        render();
+        if(ok) toast('บันทึกมาตรการ "' + ms.name + '" ไว้เปรียบเทียบแล้ว');
+      }catch(err){
+        $('#sim-error').textContent = err.message;
+      }
+    };
+  }
+  $$('[data-del-measure]').forEach(b => b.onclick = () => {
+    const targetMode = mode;
+    const target = (state[targetMode].measures || []).find(x => x.id === b.dataset.delMeasure);
+    if(!target) return;
+    state[targetMode].measures = (state[targetMode].measures || []).filter(x => x.id !== target.id);
+    const ok = save(true);
+    render();
+    if(ok) toast('ลบมาตรการแล้ว', {
+      undoFn: () => {
+        state[targetMode].measures = [...(state[targetMode].measures || []), target];
+        save(true);
+        render();
+      }
+    });
+  });
+
+  // Report LIVE filter sync
+  if($('#rp-scope')) $('#rp-scope').onchange = e => { reportScope = e.target.value; render(); };
+  if(page === 'reports'){
+    bindMonthPickers(document, (val, id) => {
+      if(id === 'rp-from') reportFrom = val;
+      if(id === 'rp-to') reportTo = val;
+      render();
+    });
+  }
+
+  // Settings form
+  if($('#settings-form')){
+    $('#settings-form').onsubmit = e => {
+      e.preventDefault();
+      try{
+        const f = e.target;
+        state.settings = E.cleanSettings({
+          ...state.settings,
+          templeName: f.templeName.value.trim(),
+          province: f.province.value.trim(),
+          owner: f.owner.value.trim(),
+          budget: Number(f.budget.value),
+          threshold: Number(f.threshold.value),
+          rate: Number(f.rate.value)
+        });
+        simFormDraft.rate = state.settings.rate;
+        const ok = save(true);
+        render();
+        if(ok) toast('บันทึกการตั้งค่าแล้ว');
+      }catch(err){
+        $('#st-error').textContent = err.message;
+      }
+    };
+  }
+
+  // Legacy local storage 1-click import
+  $$('[data-migrate-local]').forEach(b => b.onclick = () => {
+    const list = detectLegacyLocalStorage();
+    const item = list[Number(b.dataset.migrateLocal)];
+    if(!item) return;
+    try{
+      const parsed = E.parseBackupJson(item.raw);
+      applyBackupRestore(parsed);
+    }catch(err){
+      toast('แปลงข้อมูลเดิมไม่สำเร็จ: ' + err.message, {type:'error'});
+    }
+  });
+}
+
+// Global JSON restore input
+$('#json-input').onchange = async ev => {
+  const file = ev.target.files[0];
+  if(!file) return;
+  if(file.size > 15e6){ toast('ไฟล์สำรองต้องไม่เกิน 15 MB', {type:'error'}); return; }
+  try{
+    const parsed = E.parseBackupJson(JSON.parse(await file.text()));
+    applyBackupRestore(parsed);
+  }catch(err){
+    toast('กู้คืนไม่สำเร็จ: ' + err.message, {type:'error'});
+  }
+};
+
+// Dismiss chart tooltip when clicking elsewhere
+document.addEventListener('click', () => {
+  $$('.chart-tooltip.show').forEach(el => el.classList.remove('show'));
+});
+
+window.addEventListener('hashchange', () => {
+  const p = location.hash.slice(1);
+  if(validPages.has(p) && page !== p){ page = p; render(); }
+});
+
+render();
+</script>
+</body>
+</html>
